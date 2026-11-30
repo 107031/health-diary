@@ -175,3 +175,82 @@ a {
     border-radius: 9px;
     background: #fff;
 }
+
+.profile-layout {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    align-items: start;
+    gap: 16px;
+}
+
+.profile-panel {
+    min-width: 0;
+    padding: clamp(16px, 3vw, 24px);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: #fff;
+}
+
+.profile-panel h2 {
+    margin: 0 0 16px;
+}
+
+.profile-details {
+    margin: 0;
+}
+
+.profile-details > div {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    padding-block: 10px;
+    border-bottom: 1px solid var(--line);
+}
+
+.profile-details dt, .profile-unavailable {
+    color: var(--muted);
+}
+
+.profile-details dd {
+    margin: 0;
+    font-weight: 600;
+}
+
+.profile-progress {
+    margin: 16px 0 0;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #e4f2e9;
+    font-weight: 600;
+}
+
+.profile-form label {
+    display: block;
+    margin-bottom: 4px;
+    font-weight: 600;
+}
+
+.profile-form input:not([type="hidden"]) {
+    width: 100%;
+    min-height: 42px;
+    padding: 8px 10px;
+    border: 1px solid #bdcdc4;
+    border-radius: 8px;
+    font: inherit;
+}
+
+.profile-form .errorlist {
+    color: #a52a27;
+}
+
+.profile-form .primary-link {
+    border: 0;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.profile-unavailable {
+    margin: 0;
+}
