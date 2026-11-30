@@ -1,0 +1,8 @@
+{% extends "diary/base.html" %}
+
+{% block title %}Профиль — Дневник здоровья{% endblock %}
+
+{% block content %}
+    <h1>Профиль</h1>
+    <p>Пользователь: {{ user.get_username }}</p>
+{% endblock %}

@@ -1,10 +1,20 @@
 {% extends "diary/base.html" %}
 
+{% block title %}Главная — Дневник здоровья{% endblock %}
+
 {% block content %}
-    <h1>Привет! Это «Дневник здоровья»</h1>
-    <p><a href="{% url 'save_day' %}">Мой день</a></p>
-    <p><a href="{% url 'habits' %}">Мои привычки</a></p>
-    <p><a href="{% url 'statistics' %}?period=week">Сводка за неделю</a></p>
-    <p><a href="{% url 'statistics' %}?period=month">Сводка за 30 дней</a></p>
-    <p><a href="{% url 'observations' %}">Наблюдения</a></p>
+    <h1>Главная</h1>
+    <section class="home-today" aria-labelledby="today-title">
+        <h2 id="today-title">Запись за сегодня</h2>
+        <a class="primary-link" href="{% url 'save_day' %}">Открыть запись</a>
+    </section>
+    <section aria-labelledby="quick-links-title">
+        <h2 id="quick-links-title">Быстрые ссылки</h2>
+        <ul class="home-links">
+            <li><a href="{% url 'habits' %}">Мои привычки</a></li>
+            <li><a href="{% url 'statistics' %}?period=week">Сводка за неделю</a></li>
+            <li><a href="{% url 'statistics' %}?period=month">Сводка за 30 дней</a></li>
+            <li><a href="{% url 'observations' %}">Наблюдения</a></li>
+        </ul>
+    </section>
 {% endblock %}

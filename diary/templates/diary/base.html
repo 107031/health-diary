@@ -1,27 +1,46 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Дневник здоровья{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'diary/style.css' %}">
 </head>
 <body>
-    <header>
-        <a href="{% url 'index' %}">Дневник здоровья</a>
+    {% with current_page=request.resolver_match.url_name %}
+        <header class="site-header">
+            <div class="site-container header-content">
+                <a class="site-brand" href="{% url 'index' %}">
+                    <span class="brand-mark" aria-hidden="true">+</span>
+                    Дневник здоровья
+                </a>
 
-        {% if user.is_authenticated %}
-            <span>{{ user.username }}</span>
-            <form method="post" action="{% url 'logout' %}" style="display: inline;">
-                {% csrf_token %}
-                <button type="submit">Выйти</button>
-            </form>
-        {% else %}
-            <a href="{% url 'login' %}">Войти</a>
-            <a href="{% url 'register' %}">Регистрация</a>
-        {% endif %}
-    </header>
+                <nav class="site-nav" aria-label="Основная навигация">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'index' %}"{% if current_page == 'index' %} aria-current="page"{% endif %}>Главная</a>
+                        <a href="{% url 'save_day' %}"{% if current_page == 'save_day' %} aria-current="page"{% endif %}>Мой день</a>
+                        <a href="{% url 'statistics' %}"{% if current_page == 'statistics' %} aria-current="page"{% endif %}>Статистика</a>
+                        <a href="{% url 'profile' %}"{% if current_page == 'profile' %} aria-current="page"{% endif %}>Профиль</a>
+                        <form method="post" action="{% url 'logout' %}">
+                            {% csrf_token %}
+                            <button type="submit">Выйти</button>
+                        </form>
+                    {% else %}
+                        <a href="{% url 'login' %}"{% if current_page == 'login' %} aria-current="page"{% endif %}>Войти</a>
+                        <a href="{% url 'register' %}"{% if current_page == 'register' %} aria-current="page"{% endif %}>Регистрация</a>
+                    {% endif %}
+                </nav>
+            </div>
+        </header>
+    {% endwith %}
 
-    <main>
+    <main class="site-container site-main">
         {% block content %}{% endblock %}
     </main>
+
+    <footer class="site-footer">
+        <div class="site-container">Дневник здоровья с анализом взаимосвязей</div>
+    </footer>
 </body>
 </html>
