@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Мой день — Дневник здоровья</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <aside class="sidebar">
+        <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">+</span>Дневник здоровья</a>
+        <nav class="nav" aria-label="Основная навигация">
+            <a href="index.html">Главная</a>
+            <a href="day.html" aria-current="page">Мой день</a>
+            <a href="statistics.html">Статистика</a>
+        </nav>
+    </aside>
+
+    <main class="main" id="main">
+        <header class="page-header">
+            <h1>Мой день</h1>
+            <p>Показатели, активность и привычки за выбранную дату</p>
+        </header>
+
+        <form class="day-form" id="day-form">
+            <label class="field date-field">Дата
+                <input name="date" type="date" value="2026-12-01" max="2026-12-01" required>
+            </label>
+
+            <div class="day-layout">
+                <section class="panel" aria-labelledby="metrics-title">
+                    <h2 id="metrics-title">Показатели</h2>
+                    <div class="fields">
+                        <label class="field">Сон, ч
+                            <input name="sleep_hours" type="number" min="0" max="24" step="0.1" value="7.5">
+                        </label>
+                        <label class="field">Вес, кг
+                            <input name="weight_kg" type="number" min="20" max="300" step="0.1" value="72.4">
+                        </label>
+                        <label class="field">Калории, ккал
+                            <input name="calories" type="number" min="0" max="10000" value="1980">
+                        </label>
+                        <label class="field">Вода, мл
+                            <input name="water_ml" type="number" min="0" value="1800">
+                        </label>
+                        <label class="field">Самочувствие, от 1 до 5
+                            <input name="mood" type="number" min="1" max="5" value="4">
+                        </label>
+                        <label class="field field-wide">Заметка
+                            <textarea name="note" rows="3">Прогулка после обеда.</textarea>
+                        </label>
+                    </div>
+                </section>
+
+                <div class="day-side">
+                    <section class="panel" aria-labelledby="activity-title">
+                        <h2 id="activity-title">Физическая активность</h2>
+                        <div class="fields">
+                            <label class="field field-wide">Вид активности
+                                <input name="activity" type="text" maxlength="50" value="Прогулка">
+                            </label>
+                            <label class="field">Длительность, мин
+                                <input name="duration_min" type="number" min="0" max="1440" value="35">
+                            </label>
+                            <label class="field">Интенсивность
+                                <select name="intensity">
+                                    <option value="">—</option>
+                                    <option value="1" selected>Лёгкая</option>
+                                    <option value="2">Средняя</option>
+                                    <option value="3">Высокая</option>
+                                </select>
+                            </label>
+                        </div>
+                    </section>
+
+                    <section class="panel" aria-labelledby="habits-title">
+                        <h2 id="habits-title">Выполненные привычки</h2>
+                        <div class="checklist" role="group" aria-labelledby="habits-title">
+                            <label><input name="habits" type="checkbox" value="1" checked> Прогулка</label>
+                            <label><input name="habits" type="checkbox" value="2" checked> Стакан воды утром</label>
+                            <label><input name="habits" type="checkbox" value="3"> Утренняя зарядка</label>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button class="button" type="submit">Сохранить день</button>
+                <p id="form-status" role="status"></p>
+            </div>
+        </form>
+    </main>
+    <script>
+        document.querySelector('#day-form').addEventListener('submit', (event) => {
+            event.preventDefault();
+            document.querySelector('#form-status').textContent = 'Демонстрационный режим. Запись не сохранена.';
+        });
+    </script>
+</body>
+</html>

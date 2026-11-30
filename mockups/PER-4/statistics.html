@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Статистика — Дневник здоровья</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <aside class="sidebar">
+        <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">+</span>Дневник здоровья</a>
+        <nav class="nav" aria-label="Основная навигация">
+            <a href="index.html">Главная</a>
+            <a href="day.html">Мой день</a>
+            <a href="statistics.html" aria-current="page">Статистика</a>
+        </nav>
+    </aside>
+
+    <main class="main" id="main">
+        <header class="page-header">
+            <h1>Статистика</h1>
+            <p>Сводка показателей и наблюдения по записям дневника</p>
+        </header>
+
+        <div class="stats">
+            <div class="period-picker" role="group" aria-label="Период статистики">
+                <label><input id="period-week" name="period" type="radio" value="week" checked><span>Неделя</span></label>
+                <label><input id="period-month" name="period" type="radio" value="month"><span>Месяц</span></label>
+            </div>
+            <div class="week">
+                <p class="period-meta">25.11.2026 — 01.12.2026 · Дней с записями: 7</p>
+                <dl class="metrics">
+                    <div class="metric"><dt>Средний сон</dt><dd>7,6 <small>ч</small></dd></div>
+                    <div class="metric"><dt>Средние калории</dt><dd>1 976 <small>ккал</small></dd></div>
+                    <div class="metric"><dt>Всего активности</dt><dd>240 <small>мин</small></dd></div>
+                    <div class="metric"><dt>Выполнение привычек</dt><dd>71,4 <small>% · 15 из 21</small></dd></div>
+                </dl>
+            </div>
+            <div class="month">
+                <p class="period-meta">02.11.2026 — 01.12.2026 · Дней с записями: 30</p>
+                <dl class="metrics">
+                    <div class="metric"><dt>Средний сон</dt><dd>7,6 <small>ч</small></dd></div>
+                    <div class="metric"><dt>Средние калории</dt><dd>1 984 <small>ккал</small></dd></div>
+                    <div class="metric"><dt>Всего активности</dt><dd>1 004 <small>мин</small></dd></div>
+                    <div class="metric"><dt>Выполнение привычек</dt><dd>72,2 <small>% · 65 из 90</small></dd></div>
+                </dl>
+            </div>
+
+            <section class="chart-section" aria-labelledby="charts-title">
+                <h2 id="charts-title">Динамика показателей</h2>
+                <div class="charts week">
+                    <figure class="panel chart chart-sleep">
+                        <figcaption>
+                            <h3>Сон</h3>
+                            <p class="chart-unit">Часы</p>
+                        </figcaption>
+                        <div class="chart-body" role="img" aria-label="Сон. 25.11 — 8,1 ч; 26.11 — 6,8 ч; 27.11 — 7,4 ч; 28.11 — 7,9 ч; 29.11 — 8,3 ч; 30.11 — 7,2 ч; 01.12 — 7,5 ч.">
+                            <div class="axis" aria-hidden="true">
+                                <span>12</span><span>6</span><span>0</span>
+                            </div>
+                            <div class="plot" aria-hidden="true">
+                                <i style="--level: 67.50%" title="25.11 · 8,1 ч"></i>
+                                <i style="--level: 56.67%" title="26.11 · 6,8 ч"></i>
+                                <i style="--level: 61.67%" title="27.11 · 7,4 ч"></i>
+                                <i style="--level: 65.83%" title="28.11 · 7,9 ч"></i>
+                                <i style="--level: 69.17%" title="29.11 · 8,3 ч"></i>
+                                <i style="--level: 60.00%" title="30.11 · 7,2 ч"></i>
+                                <i style="--level: 62.50%" title="01.12 · 7,5 ч"></i>
+                            </div>
+                            <div class="chart-dates" aria-hidden="true"><span>25.11</span><span>27.11</span><span>29.11</span><span>01.12</span></div>
+                        </div>
+                    </figure>
+                    <figure class="panel chart chart-weight">
+                        <figcaption>
+                            <h3>Вес</h3>
+                            <p class="chart-unit">Килограммы</p>
+                        </figcaption>
+                        <div class="chart-body" role="img" aria-label="Вес. 25.11 — 72,9 кг; 26.11 — 72,8 кг; 27.11 — 72,7 кг; 28.11 — 72,7 кг; 29.11 — 72,5 кг; 30.11 — 72,6 кг; 01.12 — 72,4 кг.">
+                            <div class="axis" aria-hidden="true">
+                                <span>74</span><span>73</span><span>72</span>
+                            </div>
+                            <div class="plot" aria-hidden="true">
+                                <i style="--level: 45.00%" title="25.11 · 72,9 кг"></i>
+                                <i style="--level: 40.00%" title="26.11 · 72,8 кг"></i>
+                                <i style="--level: 35.00%" title="27.11 · 72,7 кг"></i>
+                                <i style="--level: 35.00%" title="28.11 · 72,7 кг"></i>
+                                <i style="--level: 25.00%" title="29.11 · 72,5 кг"></i>
+                                <i style="--level: 30.00%" title="30.11 · 72,6 кг"></i>
+                                <i style="--level: 20.00%" title="01.12 · 72,4 кг"></i>
+                            </div>
+                            <div class="chart-dates" aria-hidden="true"><span>25.11</span><span>27.11</span><span>29.11</span><span>01.12</span></div>
+                        </div>
+                    </figure>
+                    <figure class="panel chart chart-calories">
+                        <figcaption>
+                            <h3>Калории</h3>
+                            <p class="chart-unit">Килокалории</p>
+                        </figcaption>
+                        <div class="chart-body" role="img" aria-label="Калории. 25.11 — 1 850 ккал; 26.11 — 2 160 ккал; 27.11 — 2 040 ккал; 28.11 — 1 910 ккал; 29.11 — 1 810 ккал; 30.11 — 2 080 ккал; 01.12 — 1 980 ккал.">
+                            <div class="axis" aria-hidden="true">
+                                <span>2 400</span><span>1 200</span><span>0</span>
+                            </div>
+                            <div class="plot" aria-hidden="true">
+                                <i style="--level: 77.08%" title="25.11 · 1 850 ккал"></i>
+                                <i style="--level: 90.00%" title="26.11 · 2 160 ккал"></i>
+                                <i style="--level: 85.00%" title="27.11 · 2 040 ккал"></i>
+                                <i style="--level: 79.58%" title="28.11 · 1 910 ккал"></i>
+                                <i style="--level: 75.42%" title="29.11 · 1 810 ккал"></i>
+                                <i style="--level: 86.67%" title="30.11 · 2 080 ккал"></i>
+                                <i style="--level: 82.50%" title="01.12 · 1 980 ккал"></i>
+                            </div>
+                            <div class="chart-dates" aria-hidden="true"><span>25.11</span><span>27.11</span><span>29.11</span><span>01.12</span></div>
+                        </div>
+                    </figure>
+                    <figure class="panel chart chart-activity">
+                        <figcaption>
+                            <h3>Физическая активность</h3>
+                            <p class="chart-unit">Минуты</p>
+                        </figcaption>
+                        <div class="chart-body" role="img" aria-label="Физическая активность. 25.11 — 45 мин; 26.11 — 20 мин; 27.11 — 30 мин; 28.11 — 35 мин; 29.11 — 50 мин; 30.11 — 25 мин; 01.12 — 35 мин.">
+                            <div class="axis" aria-hidden="true">
+                                <span>60</span><span>30</span><span>0</span>
+                            </div>
+                            <div class="plot" aria-hidden="true">
+                                <i style="--level: 75.00%" title="25.11 · 45 мин"></i>
+                                <i style="--level: 33.33%" title="26.11 · 20 мин"></i>
+                                <i style="--level: 50.00%" title="27.11 · 30 мин"></i>
+                                <i style="--level: 58.33%" title="28.11 · 35 мин"></i>
+                                <i style="--level: 83.33%" title="29.11 · 50 мин"></i>
+                                <i style="--level: 41.67%" title="30.11 · 25 мин"></i>
+                                <i style="--level: 58.33%" title="01.12 · 35 мин"></i>
+                            </div>
+                            <div class="chart-dates" aria-hidden="true"><span>25.11</span><span>27.11</span><span>29.11</span><span>01.12</span></div>
+                        </div>
+                    </figure>
+                </div>
+                <div class="charts month">
+                    <figure class="panel chart chart-sleep">
+                        <figcaption>
+                            <h3>Сон</h3>
+                            <p class="chart-unit">Часы</p>
+                        </figcaption>
+                        <div class="chart-body" role="img" aria-label="Сон. Минимум 6,7, максимум 8,6. Последнее значение 7,5 ч.">
+                            <div class="axis" aria-hidden="true">
+                                <span>12</span><span>6</span><span>0</span>
+                            </div>
+                            <div class="plot" aria-hidden="true">
+                                <i style="--level: 59.17%" title="02.11 · 7,1 ч"></i>
+                                <i style="--level: 62.50%" title="03.11 · 7,5 ч"></i>
+                                <i style="--level: 69.17%" title="04.11 · 8,3 ч"></i>
+                                <i style="--level: 57.50%" title="05.11 · 6,9 ч"></i>
+                                <i style="--level: 60.83%" title="06.11 · 7,3 ч"></i>
+                                <i style="--level: 71.67%" title="07.11 · 8,6 ч"></i>
+                                <i style="--level: 60.83%" title="08.11 · 7,3 ч"></i>
+                                <i style="--level: 57.50%" title="09.11 · 6,9 ч"></i>
+                                <i style="--level: 65.00%" title="10.11 · 7,8 ч"></i>
+                                <i style="--level: 68.33%" title="11.11 · 8,2 ч"></i>
+                                <i style="--level: 55.83%" title="12.11 · 6,7 ч"></i>
+                                <i style="--level: 63.33%" title="13.11 · 7,6 ч"></i>
+                                <i style="--level: 70.83%" title="14.11 · 8,5 ч"></i>
+                                <i style="--level: 59.17%" title="15.11 · 7,1 ч"></i>
+                                <i style="--level: 60.00%" title="16.11 · 7,2 ч"></i>
+                                <i style="--level: 64.17%" title="17.11 · 7,7 ч"></i>
+                                <i style="--level: 66.67%" title="18.11 · 8,0 ч"></i>
+                                <i style="--level: 58.33%" title="19.11 · 7,0 ч"></i>
+                                <i style="--level: 62.50%" title="20.11 · 7,5 ч"></i>
+                                <i style="--level: 69.17%" title="21.11 · 8,3 ч"></i>
+                                <i style="--level: 61.67%" title="22.11 · 7,4 ч"></i>
+                                <i style="--level: 59.17%" title="23.11 · 7,1 ч"></i>
+                                <i style="--level: 62.50%" title="24.11 · 7,5 ч"></i>
+                                <i style="--level: 67.50%" title="25.11 · 8,1 ч"></i>
+                                <i style="--level: 56.67%" title="26.11 · 6,8 ч"></i>
+                                <i style="--level: 61.67%" title="27.11 · 7,4 ч"></i>
+                                <i style="--level: 65.83%" title="28.11 · 7,9 ч"></i>
+                                <i style="--level: 69.17%" title="29.11 · 8,3 ч"></i>
+                                <i style="--level: 60.00%" title="30.11 · 7,2 ч"></i>
+                                <i style="--level: 62.50%" title="01.12 · 7,5 ч"></i>
+                            </div>
+                            <div class="chart-dates" aria-hidden="true"><span>02.11</span><span>11.11</span><span>21.11</span><span>01.12</span></div>
+                        </div>
+                    </figure>
+                    <figure class="panel chart chart-weight">
+                        <figcaption>
+                            <h3>Вес</h3>
+                            <p class="chart-unit">Килограммы</p>
+                        </figcaption>
+                        <div class="chart-body" role="img" aria-label="Вес. Минимум 72,4, максимум 74,0. Последнее значение 72,4 кг.">
+                            <div class="axis" aria-hidden="true">
+                                <span>74</span><span>73</span><span>72</span>
+                            </div>
+                            <div class="plot" aria-hidden="true">
+                                <i style="--level: 95.00%" title="02.11 · 73,9 кг"></i>
+                                <i style="--level: 100.00%" title="03.11 · 74,0 кг"></i>
+                                <i style="--level: 85.00%" title="04.11 · 73,7 кг"></i>
+                                <i style="--level: 90.00%" title="05.11 · 73,8 кг"></i>
+                                <i style="--level: 85.00%" title="06.11 · 73,7 кг"></i>
+                                <i style="--level: 90.00%" title="07.11 · 73,8 кг"></i>
+                                <i style="--level: 75.00%" title="08.11 · 73,5 кг"></i>
+                                <i style="--level: 80.00%" title="09.11 · 73,6 кг"></i>
+                                <i style="--level: 75.00%" title="10.11 · 73,5 кг"></i>
+                                <i style="--level: 80.00%" title="11.11 · 73,6 кг"></i>
+                                <i style="--level: 70.00%" title="12.11 · 73,4 кг"></i>
+                                <i style="--level: 70.00%" title="13.11 · 73,4 кг"></i>
+                                <i style="--level: 70.00%" title="14.11 · 73,4 кг"></i>
+                                <i style="--level: 70.00%" title="15.11 · 73,4 кг"></i>
+                                <i style="--level: 60.00%" title="16.11 · 73,2 кг"></i>
+                                <i style="--level: 60.00%" title="17.11 · 73,2 кг"></i>
+                                <i style="--level: 60.00%" title="18.11 · 73,2 кг"></i>
+                                <i style="--level: 60.00%" title="19.11 · 73,2 кг"></i>
+                                <i style="--level: 50.00%" title="20.11 · 73,0 кг"></i>
+                                <i style="--level: 50.00%" title="21.11 · 73,0 кг"></i>
+                                <i style="--level: 50.00%" title="22.11 · 73,0 кг"></i>
+                                <i style="--level: 55.00%" title="23.11 · 73,1 кг"></i>
+                                <i style="--level: 40.00%" title="24.11 · 72,8 кг"></i>
+                                <i style="--level: 45.00%" title="25.11 · 72,9 кг"></i>
+                                <i style="--level: 40.00%" title="26.11 · 72,8 кг"></i>
+                                <i style="--level: 35.00%" title="27.11 · 72,7 кг"></i>
+                                <i style="--level: 35.00%" title="28.11 · 72,7 кг"></i>
+                                <i style="--level: 25.00%" title="29.11 · 72,5 кг"></i>
+                                <i style="--level: 30.00%" title="30.11 · 72,6 кг"></i>
+                                <i style="--level: 20.00%" title="01.12 · 72,4 кг"></i>
+                            </div>
+                            <div class="chart-dates" aria-hidden="true"><span>02.11</span><span>11.11</span><span>21.11</span><span>01.12</span></div>
+                        </div>
+                    </figure>
+                    <figure class="panel chart chart-calories">
+                        <figcaption>
+                            <h3>Калории</h3>
+                            <p class="chart-unit">Килокалории</p>
+                        </figcaption>
+                        <div class="chart-body" role="img" aria-label="Калории. Минимум 1 780, максимум 2 160. Последнее значение 1 980 ккал.">
+                            <div class="axis" aria-hidden="true">
+                                <span>2 400</span><span>1 200</span><span>0</span>
+                            </div>
+                            <div class="plot" aria-hidden="true">
+                                <i style="--level: 85.83%" title="02.11 · 2 060 ккал"></i>
+                                <i style="--level: 84.58%" title="03.11 · 2 030 ккал"></i>
+                                <i style="--level: 75.83%" title="04.11 · 1 820 ккал"></i>
+                                <i style="--level: 89.58%" title="05.11 · 2 150 ккал"></i>
+                                <i style="--level: 82.50%" title="06.11 · 1 980 ккал"></i>
+                                <i style="--level: 75.00%" title="07.11 · 1 800 ккал"></i>
+                                <i style="--level: 85.83%" title="08.11 · 2 060 ккал"></i>
+                                <i style="--level: 85.83%" title="09.11 · 2 060 ккал"></i>
+                                <i style="--level: 83.33%" title="10.11 · 2 000 ккал"></i>
+                                <i style="--level: 75.83%" title="11.11 · 1 820 ккал"></i>
+                                <i style="--level: 88.75%" title="12.11 · 2 130 ккал"></i>
+                                <i style="--level: 83.75%" title="13.11 · 2 010 ккал"></i>
+                                <i style="--level: 74.17%" title="14.11 · 1 780 ккал"></i>
+                                <i style="--level: 88.33%" title="15.11 · 2 120 ккал"></i>
+                                <i style="--level: 83.33%" title="16.11 · 2 000 ккал"></i>
+                                <i style="--level: 81.25%" title="17.11 · 1 950 ккал"></i>
+                                <i style="--level: 80.83%" title="18.11 · 1 940 ккал"></i>
+                                <i style="--level: 85.42%" title="19.11 · 2 050 ккал"></i>
+                                <i style="--level: 85.42%" title="20.11 · 2 050 ккал"></i>
+                                <i style="--level: 75.00%" title="21.11 · 1 800 ккал"></i>
+                                <i style="--level: 83.75%" title="22.11 · 2 010 ккал"></i>
+                                <i style="--level: 87.50%" title="23.11 · 2 100 ккал"></i>
+                                <i style="--level: 81.67%" title="24.11 · 1 960 ккал"></i>
+                                <i style="--level: 77.08%" title="25.11 · 1 850 ккал"></i>
+                                <i style="--level: 90.00%" title="26.11 · 2 160 ккал"></i>
+                                <i style="--level: 85.00%" title="27.11 · 2 040 ккал"></i>
+                                <i style="--level: 79.58%" title="28.11 · 1 910 ккал"></i>
+                                <i style="--level: 75.42%" title="29.11 · 1 810 ккал"></i>
+                                <i style="--level: 86.67%" title="30.11 · 2 080 ккал"></i>
+                                <i style="--level: 82.50%" title="01.12 · 1 980 ккал"></i>
+                            </div>
+                            <div class="chart-dates" aria-hidden="true"><span>02.11</span><span>11.11</span><span>21.11</span><span>01.12</span></div>
+                        </div>
+                    </figure>
+                    <figure class="panel chart chart-activity">
+                        <figcaption>
+                            <h3>Физическая активность</h3>
+                            <p class="chart-unit">Минуты</p>
+                        </figcaption>
+                        <div class="chart-body" role="img" aria-label="Физическая активность. Минимум 11, максимум 58. Последнее значение 35 мин.">
+                            <div class="axis" aria-hidden="true">
+                                <span>60</span><span>30</span><span>0</span>
+                            </div>
+                            <div class="plot" aria-hidden="true">
+                                <i style="--level: 31.67%" title="02.11 · 19 мин"></i>
+                                <i style="--level: 60.00%" title="03.11 · 36 мин"></i>
+                                <i style="--level: 90.00%" title="04.11 · 54 мин"></i>
+                                <i style="--level: 28.33%" title="05.11 · 17 мин"></i>
+                                <i style="--level: 46.67%" title="06.11 · 28 мин"></i>
+                                <i style="--level: 76.67%" title="07.11 · 46 мин"></i>
+                                <i style="--level: 53.33%" title="08.11 · 32 мин"></i>
+                                <i style="--level: 48.33%" title="09.11 · 29 мин"></i>
+                                <i style="--level: 55.00%" title="10.11 · 33 мин"></i>
+                                <i style="--level: 73.33%" title="11.11 · 44 мин"></i>
+                                <i style="--level: 18.33%" title="12.11 · 11 мин"></i>
+                                <i style="--level: 63.33%" title="13.11 · 38 мин"></i>
+                                <i style="--level: 96.67%" title="14.11 · 58 мин"></i>
+                                <i style="--level: 35.00%" title="15.11 · 21 мин"></i>
+                                <i style="--level: 43.33%" title="16.11 · 26 мин"></i>
+                                <i style="--level: 48.33%" title="17.11 · 29 мин"></i>
+                                <i style="--level: 75.00%" title="18.11 · 45 мин"></i>
+                                <i style="--level: 51.67%" title="19.11 · 31 мин"></i>
+                                <i style="--level: 46.67%" title="20.11 · 28 мин"></i>
+                                <i style="--level: 76.67%" title="21.11 · 46 мин"></i>
+                                <i style="--level: 40.00%" title="22.11 · 24 мин"></i>
+                                <i style="--level: 48.33%" title="23.11 · 29 мин"></i>
+                                <i style="--level: 66.67%" title="24.11 · 40 мин"></i>
+                                <i style="--level: 75.00%" title="25.11 · 45 мин"></i>
+                                <i style="--level: 33.33%" title="26.11 · 20 мин"></i>
+                                <i style="--level: 50.00%" title="27.11 · 30 мин"></i>
+                                <i style="--level: 58.33%" title="28.11 · 35 мин"></i>
+                                <i style="--level: 83.33%" title="29.11 · 50 мин"></i>
+                                <i style="--level: 41.67%" title="30.11 · 25 мин"></i>
+                                <i style="--level: 58.33%" title="01.12 · 35 мин"></i>
+                            </div>
+                            <div class="chart-dates" aria-hidden="true"><span>02.11</span><span>11.11</span><span>21.11</span><span>01.12</span></div>
+                        </div>
+                    </figure>
+                </div>
+            </section>
+
+            <section class="panel observations" id="observations" aria-labelledby="observations-title">
+                <h2 id="observations-title">Наблюдения и взаимосвязи</h2>
+                <ul class="observation-list week">
+                    <li>Сильная обратная связь между сном и калориями (7 дн.). При сне от 8 часов в дневнике в среднем на 204 ккал меньше.</li>
+                    <li>Сильная прямая связь между сном и активностью (7 дн.). В дни с более долгим сном в дневнике обычно больше минут активности.</li>
+                </ul>
+                <ul class="observation-list month">
+                    <li>Сильная обратная связь между сном и калориями (30 дн.). При сне от 8 часов в дневнике в среднем на 213 ккал меньше.</li>
+                    <li>Сильная прямая связь между сном и активностью (30 дн.). В дни с более долгим сном в дневнике обычно больше минут активности.</li>
+                </ul>
+                <p class="observation-hint">Связи описывают совпадения в записях. По ним нельзя установить причину.</p>
+            </section>
+        </div>
+    </main>
+</body>
+</html>
