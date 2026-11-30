@@ -49,6 +49,11 @@ class Goal(models.Model):
     deadline = models.DateField('срок')
     is_active = models.BooleanField('активна', default=True)
 
+    @classmethod
+    def active_weight_for(cls, user, day):
+        return cls.objects.filter(user=user, metric=cls.Metric.WEIGHT, is_active=True,
+                                  start_date__lte=day).order_by('-start_date', '-pk').first()
+
     class Meta:
         verbose_name = 'цель'
         verbose_name_plural = 'цели'

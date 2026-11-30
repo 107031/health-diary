@@ -3,7 +3,7 @@ from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
 from django.utils import timezone
 
-from .models import DailyEntry, Habit, Workout
+from .models import DailyEntry, Habit, Profile, Workout
 
 
 class RegisterForm(UserCreationForm):
@@ -18,6 +18,12 @@ class RegisterForm(UserCreationForm):
         if User.objects.filter(email__iexact=email).exists():
             raise forms.ValidationError("Пользователь с такой почтой уже зарегистрирован.")
         return email
+
+
+class ProfileForm(forms.ModelForm):
+    class Meta:
+        model = Profile
+        fields = ['height_cm']
 
 
 class DayForm(forms.Form):

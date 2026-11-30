@@ -1,12 +1,30 @@
 from datetime import timedelta
+from decimal import Decimal
 
 from django.contrib.auth.decorators import login_required
 from django.db.models import Avg, Sum
 from django.http import JsonResponse
+from django.shortcuts import render
 from django.utils import timezone
 from django.views.decorators.http import require_GET
 
-from .models import DailyEntry, Goal, Workout
+from .analysis import analyze
+from .models import DailyEntry, Goal, Habit, HabitMark, Workout
+
+
+def chart_data(entries, start, days):
+    # Each day has a slot, including dates with no journal entry.
+    fields = ('weight_kg', 'sleep_hours', 'calories', 'activity_min')
+    rows = (entries.annotate(activity_min=Sum('workouts__duration_min', default=0))
+            .values_list('date', *fields))
+    by_date = {date: values for date, *values in rows}
+    dates = [start + timedelta(days=offset) for offset in range(days)]
+    series = {field: [] for field in fields}
+    for date in dates:
+        values = by_date.get(date, (None,) * len(fields))
+        for field, value in zip(fields, values):
+            series[field].append(float(value) if isinstance(value, Decimal) else value)
+    return {'dates': [date.isoformat() for date in dates], 'series': series}
 
 
 @login_required
@@ -29,8 +47,7 @@ def summary(request):
     averages['activity_min'] = minutes / count if count else None
     averages = {key: round(float(value), 2) if value is not None else None for key, value in averages.items()}
 
-    goal = Goal.objects.filter(user=request.user, metric=Goal.Metric.WEIGHT, is_active=True,
-                               start_date__lte=end).order_by('-start_date', '-pk').first()
+    goal = Goal.active_weight_for(request.user, end)
     progress = None
     if goal:
         weight = diary.filter(date__range=(goal.start_date, end), weight_kg__isnull=False).values_list('weight_kg', flat=True).first()
@@ -43,10 +60,6 @@ def summary(request):
                 percent = 100 if weight == goal.target_value else 0
         progress = {'start_kg': float(goal.start_value), 'target_kg': float(goal.target_value),
                     'current_kg': float(weight) if weight is not None else None, 'percent': percent}
-    from .models import Habit, HabitMark
-    from .analysis import analyze
-    from django.shortcuts import render
-
     habits = Habit.objects.filter(user=request.user)
     possible = habits.count() * days
     completed = HabitMark.objects.filter(habit__in=habits, entry__in=entries).count()
@@ -55,5 +68,7 @@ def summary(request):
                'possible_marks': possible, 'habit_percent': round(100 * completed / possible, 1) if possible else None}
     if request.resolver_match.url_name == 'statistics':
         context.update(analyze(request.user, start, end))
+        if count:
+            context['data'] = chart_data(entries, start, days)
         return render(request, 'diary/statistics.html', context)
     return JsonResponse(context)

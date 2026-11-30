@@ -1,19 +1,79 @@
+from datetime import timedelta
+
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
+from django.db.models import Avg, Sum
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_GET, require_http_methods
 
-from .forms import ActivityForm, DayForm, EntryForm, HabitForm, HabitSelectionForm, RegisterForm
-from .models import ActivityType, DailyEntry, Habit, Profile, Workout
+from .forms import ActivityForm, DayForm, EntryForm, HabitForm, HabitSelectionForm, ProfileForm, RegisterForm
+from .models import ActivityType, DailyEntry, Goal, Habit, Profile, Workout
+
+
+def weight_details(user, today):
+    current = (DailyEntry.objects.filter(user=user, date__lte=today, weight_kg__isnull=False)
+               .values_list('weight_kg', flat=True).first())
+    goal = Goal.active_weight_for(user, today)
+    return current, goal.target_value if goal else None
 
 
 @login_required
 def index(request):
-    return render(request, "diary/index.html")
+    today = timezone.localdate()
+    entries = DailyEntry.objects.filter(user=request.user)
+    today_entry = entries.annotate(activity_minutes=Sum('workouts__duration_min', default=0)).filter(date=today).first()
+    sleep = entries.filter(date__range=(today - timedelta(days=6), today)).aggregate(average=Avg('sleep_hours'))
+    current_weight, target_weight = weight_details(request.user, today)
+    remaining = abs(current_weight - target_weight) if current_weight is not None and target_weight is not None else None
+    habits = Habit.objects.filter(user=request.user)
+    return render(request, 'diary/index.html', {
+        'today_date': today,
+        'today_entry': today_entry,
+        'today_activity_minutes': today_entry.activity_minutes if today_entry else None,
+        'average_sleep_hours': sleep['average'],
+        'current_weight_kg': current_weight,
+        'weight_remaining_kg': remaining,
+        'habits_completed': habits.filter(completed_days=today_entry).count() if today_entry else 0,
+        'habits_total': habits.count(),
+    })
+
+
+@login_required
+@require_http_methods(['GET', 'POST'])
+def profile(request):
+    existing = Profile.objects.filter(user=request.user).first()
+    form = ProfileForm(request.POST if request.method == 'POST' else None, instance=existing)
+    if form.is_valid():
+        Profile.objects.update_or_create(user=request.user, defaults={'height_cm': form.cleaned_data['height_cm']})
+        return redirect('profile')
+
+    current_weight, target_weight = weight_details(request.user, timezone.localdate())
+    return render(request, 'diary/profile.html', {
+        'form': form,
+        'current_weight_kg': current_weight,
+        'target_weight_kg': target_weight,
+    })
+
+
+@login_required
+@require_GET
+def history(request):
+    entries = DailyEntry.objects.filter(user=request.user).annotate(activity_minutes=Sum('workouts__duration_min', default=0))
+    return render(request, 'diary/history.html', {'entries': entries})
+
+
+@login_required
+@require_http_methods(['GET', 'POST'])
+def delete_day(request, pk):
+    entry = get_object_or_404(DailyEntry, pk=pk, user=request.user)
+    if request.method == 'POST':
+        entry.delete()
+        return redirect('history')
+    return render(request, 'diary/history.html', {'entry': entry})
 
 
 def register(request):
@@ -92,7 +152,6 @@ def habits(request):
     personal = Habit.objects.filter(user=request.user)
     action = request.POST.get('action')
     if action == 'delete':
-        from django.shortcuts import get_object_or_404
         get_object_or_404(personal, pk=request.POST.get('habit_id')).delete()
         return redirect('habits')
     new_habit = HabitForm(request.POST if action == 'add' else None)
