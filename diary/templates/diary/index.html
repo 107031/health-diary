@@ -4,6 +4,9 @@
 
 {% block content %}
     <h1>Главная</h1>
+    {% for message in messages %}
+        <p class="save-status" role="status">{{ message }}</p>
+    {% endfor %}
     <section class="home-today" aria-labelledby="today-title">
         <h2 id="today-title">Запись за сегодня</h2>
         <a class="primary-link" href="{% url 'save_day' %}">Открыть запись</a>

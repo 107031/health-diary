@@ -1,15 +1,60 @@
 {% extends 'diary/base.html' %}
+{% load static %}
 {% block title %}Статистика — Дневник здоровья{% endblock %}
+{% block extra_head %}
+    {% if data %}
+        <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+        <script defer src="{% static 'diary/statistics.js' %}"></script>
+    {% endif %}
+{% endblock %}
 {% block content %}
-<h1>Статистика</h1>
-<p><a href="?period=week">Неделя</a> · <a href="?period=month">30 дней</a></p>
-<p>{{ start|date:'d.m.Y' }} — {{ end|date:'d.m.Y' }}. Дней с записями: {{ recorded_days }}.</p>
-<dl>
-    <dt>Средний сон, ч</dt><dd>{{ averages.sleep_hours|default_if_none:'Нет записей' }}</dd>
-    <dt>Средние калории, ккал</dt><dd>{{ averages.calories|default_if_none:'Нет записей' }}</dd>
-    <dt>Всего активности, мин</dt><dd>{{ activity_minutes }}</dd>
-    <dt>Выполнение привычек</dt><dd>{% if possible_marks %}{{ habit_percent }}% ({{ completed_marks }} из {{ possible_marks }}){% else %}Нет привычек{% endif %}</dd>
-    <dt>Цель по весу</dt><dd>{% if weight_goal %}Старт {{ weight_goal.start_kg }} кг · сейчас {{ weight_goal.current_kg|default_if_none:'—' }} кг · цель {{ weight_goal.target_kg }} кг. Прогресс: {{ weight_goal.percent|default_if_none:'—' }}%.{% else %}Цель пока не задана.{% endif %}</dd>
-</dl>
-{% include 'diary/observations.html' %}
+    <h1>Статистика</h1>
+    <nav class="period-picker" aria-label="Период статистики">
+        <a href="?period=week"{% if request.GET.period != 'month' %} aria-current="page"{% endif %}>Неделя</a>
+        <a href="?period=month"{% if request.GET.period == 'month' %} aria-current="page"{% endif %}>Месяц</a>
+    </nav>
+    <p class="period-meta">{{ start|date:'d.m.Y' }} — {{ end|date:'d.m.Y' }}. Дней с записями: {{ recorded_days }}.</p>
+    <dl class="diary-panel stats-summary">
+        <div><dt>Средний сон, ч</dt><dd>{{ averages.sleep_hours|default_if_none:'Нет записей' }}</dd></div>
+        <div><dt>Средние калории, ккал</dt><dd>{{ averages.calories|default_if_none:'Нет записей' }}</dd></div>
+        <div><dt>Всего активности, мин</dt><dd>{{ activity_minutes }}</dd></div>
+        <div><dt>Выполнение привычек</dt><dd>{% if possible_marks %}{{ habit_percent }}% ({{ completed_marks }} из {{ possible_marks }}){% else %}Нет привычек{% endif %}</dd></div>
+        <div class="stats-goal"><dt>Цель по весу</dt><dd>{% if weight_goal %}Старт {{ weight_goal.start_kg }} кг · сейчас {{ weight_goal.current_kg|default_if_none:'—' }} кг · цель {{ weight_goal.target_kg }} кг. Прогресс: {{ weight_goal.percent|default_if_none:'—' }}%.{% else %}Цель пока не задана.{% endif %}</dd></div>
+    </dl>
+    <section class="stats-section" aria-labelledby="charts-title">
+        <h2 id="charts-title">Динамика по дням</h2>
+        {% if data %}
+            {{ data|json_script:"chart-data" }}
+            {{ weight_goal.target_kg|json_script:"chart-weight-goal" }}
+            <div class="stats-charts">
+                <figure class="diary-panel stats-chart" data-series="weight_kg" data-unit="кг">
+                    <figcaption>Вес</figcaption>
+                    <div class="chart-plot" hidden><canvas role="img" aria-label="Вес по дням, кг"></canvas></div>
+                    <p class="chart-status">График недоступен.</p>
+                </figure>
+                <figure class="diary-panel stats-chart" data-series="sleep_hours" data-unit="ч">
+                    <figcaption>Сон</figcaption>
+                    <div class="chart-plot" hidden><canvas role="img" aria-label="Сон по дням, ч"></canvas></div>
+                    <p class="chart-status">График недоступен.</p>
+                </figure>
+                <figure class="diary-panel stats-chart" data-series="calories" data-unit="ккал">
+                    <figcaption>Калории</figcaption>
+                    <div class="chart-plot" hidden><canvas role="img" aria-label="Калории по дням, ккал"></canvas></div>
+                    <p class="chart-status">График недоступен.</p>
+                </figure>
+                <figure class="diary-panel stats-chart" data-series="activity_min" data-unit="мин">
+                    <figcaption>Физическая активность</figcaption>
+                    <div class="chart-plot" hidden><canvas role="img" aria-label="Активность по дням, мин"></canvas></div>
+                    <p class="chart-status">График недоступен.</p>
+                </figure>
+            </div>
+        {% elif recorded_days %}
+            <p class="chart-status">Данные для графиков пока недоступны.</p>
+        {% else %}
+            <p class="chart-status">За этот период записей нет.</p>
+        {% endif %}
+    </section>
+    <div class="diary-panel stats-section">
+        {% include 'diary/observations.html' %}
+    </div>
 {% endblock %}

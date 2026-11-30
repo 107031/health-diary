@@ -1,16 +1,72 @@
 {% extends 'diary/base.html' %}
+{% block title %}Мой день — Дневник здоровья{% endblock %}
 {% block content %}
-<h1>Мой день</h1>
-<form method="get">{{ picker.as_p }}<button>Открыть день</button></form>
-{% if saved %}<p>Запись сохранена.</p>{% endif %}
-<form method="post">
-    {% csrf_token %}<input type="hidden" name="browser_form" value="1">
-    {{ form.as_p }}
-    <fieldset><legend>Активность</legend>
-        {% for workout in entry.workouts.all %}<p>{{ workout }}</p>{% endfor %}
-        {{ activity.as_p }}
-    </fieldset>
-    <fieldset><legend>Выполненные привычки</legend>{{ marks.habits.errors }}{{ marks.habits }}</fieldset>
-    <button>Сохранить день</button>
-</form>
+    <h1>Мой день</h1>
+    <form class="day-picker" method="get" action="{% url 'save_day' %}">
+        <div class="diary-field">
+            <label for="open-date">Открыть запись за дату</label>
+            <input id="open-date" name="date" type="date" value="{{ picker.date.value|stringformat:'s' }}" required>
+            {{ picker.date.errors }}
+        </div>
+        <button class="secondary-link" type="submit">Открыть день</button>
+    </form>
+    {% if saved %}<p class="save-status" role="status">День сохранён</p>{% endif %}
+    <form class="day-form" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="browser_form" value="1">
+        {{ form.non_field_errors }}
+        <div class="diary-field day-date">
+            {{ form.date.label_tag }}
+            {{ form.date }}
+            {{ form.date.errors }}
+        </div>
+        <div class="day-layout">
+            <section class="diary-panel" aria-labelledby="metrics-title">
+                <h2 id="metrics-title">Показатели</h2>
+                <div class="day-fields">
+                    {% for field in form %}
+                        {% if field.name != 'date' %}
+                            <div class="diary-field{% if field.name == 'note' %} diary-field-wide{% endif %}">
+                                {{ field.label_tag }}
+                                {{ field }}
+                                {{ field.errors }}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </section>
+            <div class="day-side">
+                <section class="diary-panel" aria-labelledby="activity-title">
+                    <h2 id="activity-title">Физическая активность</h2>
+                    {% if entry.workouts.all %}
+                        <ul class="day-workouts">
+                            {% for workout in entry.workouts.all %}<li>{{ workout }}</li>{% endfor %}
+                        </ul>
+                    {% endif %}
+                    {{ activity.non_field_errors }}
+                    <div class="day-fields">
+                        {% for field in activity %}
+                            <div class="diary-field{% if field.name == 'activity' %} diary-field-wide{% endif %}">
+                                {{ field.label_tag }}
+                                {{ field }}
+                                {{ field.errors }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                </section>
+                <section class="diary-panel" aria-labelledby="habits-title">
+                    <h2 id="habits-title">Выполненные привычки</h2>
+                    {{ marks.habits.errors }}
+                    {% if marks.habits.field.queryset %}
+                        <div class="day-checklist">{{ marks.habits }}</div>
+                    {% else %}
+                        <a href="{% url 'habits' %}">Добавить привычку</a>
+                    {% endif %}
+                </section>
+            </div>
+        </div>
+        <div class="diary-actions">
+            <button class="primary-link" type="submit">Сохранить день</button>
+        </div>
+    </form>
 {% endblock %}

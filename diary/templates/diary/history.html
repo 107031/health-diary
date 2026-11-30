@@ -1,0 +1,43 @@
+{% extends 'diary/base.html' %}
+{% block title %}История — Дневник здоровья{% endblock %}
+{% block content %}
+    {% if entry %}
+        <h1>Точно удалить?</h1>
+        <form class="diary-panel" method="post">
+            {% csrf_token %}
+            <p>Запись за <time datetime="{{ entry.date|date:'Y-m-d' }}">{{ entry.date|date:'d.m.Y' }}</time> будет удалена.</p>
+            <div class="diary-actions">
+                <a class="secondary-link" href="{% url 'history' %}">Отмена</a>
+                <button class="secondary-link delete-link" type="submit">Удалить запись</button>
+            </div>
+        </form>
+    {% else %}
+        <h1>История</h1>
+        {% if entries %}
+            <div class="history-list">
+                {% for day in entries %}
+                    <article class="diary-panel">
+                        <h2><time datetime="{{ day.date|date:'Y-m-d' }}">{{ day.date|date:'d.m.Y' }}</time></h2>
+                        <dl class="history-metrics">
+                            <div><dt>Сон, ч</dt><dd>{{ day.sleep_hours|default_if_none:'—' }}</dd></div>
+                            <div><dt>Вес, кг</dt><dd>{{ day.weight_kg|default_if_none:'—' }}</dd></div>
+                            <div><dt>Калории, ккал</dt><dd>{{ day.calories|default_if_none:'—' }}</dd></div>
+                            <div><dt>Активность, мин</dt><dd>{{ day.activity_minutes }}</dd></div>
+                        </dl>
+                        <div class="diary-actions">
+                            <a class="secondary-link" href="{% url 'save_day' %}?date={{ day.date|date:'Y-m-d' }}">Изменить</a>
+                            <a class="secondary-link delete-link" href="{% url 'delete_day' day.pk %}">Удалить</a>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <section class="diary-panel">
+                <h2>Записей пока нет</h2>
+                <div class="diary-actions">
+                    <a class="primary-link" href="{% url 'save_day' %}">Заполнить первый день</a>
+                </div>
+            </section>
+        {% endif %}
+    {% endif %}
+{% endblock %}

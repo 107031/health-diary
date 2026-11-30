@@ -21,6 +21,10 @@
                     {% if user.is_authenticated %}
                         <a href="{% url 'index' %}"{% if current_page == 'index' %} aria-current="page"{% endif %}>Главная</a>
                         <a href="{% url 'save_day' %}"{% if current_page == 'save_day' %} aria-current="page"{% endif %}>Мой день</a>
+                        {% url 'history' as history_url %}
+                        {% if history_url %}
+                            <a href="{{ history_url }}"{% if current_page == 'history' or current_page == 'delete_day' %} aria-current="page"{% endif %}>История</a>
+                        {% endif %}
                         <a href="{% url 'statistics' %}"{% if current_page == 'statistics' %} aria-current="page"{% endif %}>Статистика</a>
                         <a href="{% url 'profile' %}"{% if current_page == 'profile' %} aria-current="page"{% endif %}>Профиль</a>
                         <form method="post" action="{% url 'logout' %}">

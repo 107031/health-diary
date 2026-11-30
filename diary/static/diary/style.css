@@ -254,3 +254,214 @@ a {
 .profile-unavailable {
     margin: 0;
 }
+
+button.primary-link, .secondary-link {
+    border: 1px solid transparent;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.secondary-link {
+    display: inline-block;
+    padding: 8px 14px;
+    border-color: var(--line);
+    border-radius: 9px;
+    background: #fff;
+    color: var(--green);
+    text-decoration: none;
+}
+
+.secondary-link:hover {
+    background: #eaf0eb;
+}
+
+.delete-link {
+    color: #a52a27;
+}
+
+.save-status {
+    padding: 10px 14px;
+    border: 1px solid #cbe3d3;
+    border-radius: 9px;
+    background: #e4f2e9;
+}
+
+.diary-panel {
+    min-width: 0;
+    padding: clamp(16px, 3vw, 24px);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: #fff;
+}
+
+.diary-panel h2 {
+    margin: 0 0 16px;
+}
+
+.day-picker, .diary-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: 10px;
+}
+
+.day-picker {
+    margin-bottom: 24px;
+}
+
+.day-picker button {
+    min-height: 42px;
+    margin-top: 26px;
+}
+
+.diary-actions {
+    margin-top: 18px;
+}
+
+.day-date {
+    width: min(100%, 190px);
+    margin-bottom: 16px;
+}
+
+.day-layout, .day-fields, .stats-charts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+}
+
+.day-side, .history-list {
+    display: grid;
+    gap: 16px;
+}
+
+.diary-field label {
+    display: block;
+    margin-bottom: 5px;
+    font-size: .875rem;
+    font-weight: 600;
+}
+
+.diary-field :is(input, select, textarea) {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: 8px 10px;
+    border: 1px solid #bdcdc4;
+    border-radius: 8px;
+    background: #fbfcfb;
+    color: var(--ink);
+    font: inherit;
+}
+
+.diary-field textarea {
+    height: 6rem;
+    resize: vertical;
+}
+
+.diary-field-wide, .stats-goal {
+    grid-column: 1 / -1;
+}
+
+.day-form .errorlist, .day-picker .errorlist {
+    margin: 6px 0 0;
+    padding-left: 20px;
+    color: #a52a27;
+    font-size: .875rem;
+}
+
+.day-workouts {
+    margin: 0 0 14px;
+    padding-left: 20px;
+    color: var(--muted);
+}
+
+.day-checklist label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+}
+
+.day-checklist input {
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    accent-color: var(--green);
+}
+
+.history-metrics, .stats-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 148px), 1fr));
+    gap: 12px 16px;
+    margin: 0;
+}
+
+.history-metrics dt, .stats-summary dt, .period-meta, .chart-status {
+    color: var(--muted);
+}
+
+.history-metrics dd, .stats-summary dd {
+    margin: 4px 0 0;
+    font-weight: 600;
+}
+
+.period-picker {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #eaf0eb;
+}
+
+.period-picker a {
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.period-picker a:hover {
+    text-decoration: underline;
+}
+
+.period-picker [aria-current="page"] {
+    background: var(--green);
+    color: #fff;
+}
+
+.stats-section {
+    margin-top: 26px;
+}
+
+.stats-chart {
+    margin: 0;
+}
+
+.stats-chart figcaption {
+    margin-bottom: 12px;
+    font-weight: 700;
+}
+
+.chart-plot {
+    position: relative;
+    height: 220px;
+}
+
+.stats-section #observations p:last-child {
+    margin-bottom: 0;
+}
+
+@media (max-width: 720px) {
+    .day-layout, .stats-charts {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 430px) {
+    .day-fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
