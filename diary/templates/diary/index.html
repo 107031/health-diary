@@ -3,21 +3,65 @@
 {% block title %}Главная — Дневник здоровья{% endblock %}
 
 {% block content %}
-    <h1>Главная</h1>
+    <header class="home-heading">
+        <h1>Главная</h1>
+        {% if today_date %}
+            <p><time datetime="{{ today_date|date:'Y-m-d' }}">{{ today_date|date:'l, j E Y'|capfirst }}</time></p>
+        {% else %}
+            {% now 'Y-m-d' as calendar_date %}
+            {% now 'l, j E Y' as calendar_label %}
+            <p><time datetime="{{ calendar_date }}">{{ calendar_label|capfirst }}</time></p>
+        {% endif %}
+    </header>
     {% for message in messages %}
         <p class="save-status" role="status">{{ message }}</p>
     {% endfor %}
     <section class="home-today" aria-labelledby="today-title">
         <h2 id="today-title">Запись за сегодня</h2>
-        <a class="primary-link" href="{% url 'save_day' %}">Открыть запись</a>
+        <a class="primary-link" href="{% url 'save_day' %}{% if today_date %}?date={{ today_date|date:'Y-m-d' }}{% endif %}">
+            {% if today_entry %}Редактировать запись{% elif today_date %}Заполнить день{% else %}Открыть запись{% endif %}
+        </a>
+        {% if today_entry %}
+            <dl class="home-today-metrics">
+                <div><dt>Сон, ч</dt><dd>{{ today_entry.sleep_hours|floatformat:'-1'|default:'—' }}</dd></div>
+                <div><dt>Вес, кг</dt><dd>{{ today_entry.weight_kg|floatformat:'-1'|default:'—' }}</dd></div>
+                <div><dt>Калории, ккал</dt><dd>{{ today_entry.calories|default_if_none:'—' }}</dd></div>
+                <div><dt>Активность, мин</dt><dd>{{ today_activity_minutes|default_if_none:'—' }}</dd></div>
+                <div><dt>Вода, мл</dt><dd>{{ today_entry.water_ml|default_if_none:'—' }}</dd></div>
+                <div><dt>Самочувствие (1–5)</dt><dd>{{ today_entry.mood|default_if_none:'—' }}</dd></div>
+            </dl>
+            {% if today_entry.note %}<p class="home-note">{{ today_entry.note }}</p>{% endif %}
+        {% endif %}
     </section>
-    <section aria-labelledby="quick-links-title">
-        <h2 id="quick-links-title">Быстрые ссылки</h2>
-        <ul class="home-links">
-            <li><a href="{% url 'habits' %}">Мои привычки</a></li>
-            <li><a href="{% url 'statistics' %}?period=week">Сводка за неделю</a></li>
-            <li><a href="{% url 'statistics' %}?period=month">Сводка за 30 дней</a></li>
-            <li><a href="{% url 'observations' %}">Наблюдения</a></li>
-        </ul>
+    <section aria-labelledby="summary-title">
+        <div class="home-summary-heading">
+            <h2 id="summary-title">Краткая сводка</h2>
+            <a href="{% url 'statistics' %}">Статистика <span aria-hidden="true">→</span></a>
+        </div>
+        <dl class="home-summary">
+            <div class="diary-panel">
+                <dt>Средний сон за неделю</dt>
+                <dd><strong>{% if average_sleep_hours != None and today_date %}{{ average_sleep_hours|floatformat:'-1' }} <small>ч</small>{% else %}—{% endif %}</strong></dd>
+            </div>
+            <div class="diary-panel">
+                <dt>Текущий вес</dt>
+                <dd>
+                    <strong>{% if current_weight_kg != None and today_date %}{{ current_weight_kg|floatformat:'-1' }} <small>кг</small>{% else %}—{% endif %}</strong>
+                    {% if weight_remaining_kg == 0 %}
+                        <span>Цель достигнута</span>
+                    {% elif weight_remaining_kg != None and today_date %}
+                        <span>До цели осталось {{ weight_remaining_kg|floatformat:'-1' }} кг</span>
+                    {% endif %}
+                </dd>
+            </div>
+            <div class="diary-panel">
+                <dt>Привычки сегодня</dt>
+                <dd>
+                    <strong>{% if habits_total %}{{ habits_completed }} <small>из</small> {{ habits_total }}{% else %}—{% endif %}</strong>
+                    {% if today_date and not habits_total %}<span>Привычек пока нет</span>{% endif %}
+                    <a href="{% url 'habits' %}">Мои привычки</a>
+                </dd>
+            </div>
+        </dl>
     </section>
 {% endblock %}

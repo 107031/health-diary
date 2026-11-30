@@ -1,31 +1,59 @@
 {% extends "diary/base.html" %}
+{% block title %}Мои привычки — Дневник здоровья{% endblock %}
 {% block content %}
-<h1>Мои привычки</h1>
-<form method="get">
-    {{ selector.as_p }}
-    <button>Показать отметки</button>
-</form>
-<form method="post">
-    {% csrf_token %}
-    {{ marks.date.as_hidden }}{{ marks.date.errors }}
-    {{ marks.habits.errors }}
-    {% if marks.habits.field.queryset %}
-        {{ marks.habits }}
-        <button name="action" value="mark">Сохранить отметки</button>
-    {% else %}
-        <p>Добавьте первую привычку, чтобы отмечать её по дням.</p>
-    {% endif %}
-</form>
-<h2>Добавить привычку</h2>
-<form method="post">
-    {% csrf_token %}
-    {{ new_habit.as_p }}
-    <button name="action" value="add">Добавить</button>
-</form>
-{% if personal %}<h2>Список привычек</h2>
-{% for habit in personal %}
-<form method="post">{% csrf_token %}<input type="hidden" name="habit_id" value="{{ habit.pk }}">
-    {{ habit.name }} <button name="action" value="delete">Удалить</button>
-</form>
-{% endfor %}{% endif %}
+    <h1>Мои привычки</h1>
+    <div class="habit-layout">
+        <section class="diary-panel" aria-labelledby="habit-marks-title">
+            <h2 id="habit-marks-title">Отметки за день</h2>
+            <form class="day-picker" method="get">
+                <div class="diary-field">
+                    <label for="habit-date">Дата</label>
+                    <input id="habit-date" name="date" type="date" value="{{ selector.date.value|stringformat:'s' }}" required
+                           {% if selector.date.errors %}aria-invalid="true" aria-describedby="id_date_error"{% endif %}>
+                    {{ selector.date.errors }}
+                </div>
+                <button class="secondary-link" type="submit">Показать отметки</button>
+            </form>
+            <form method="post">
+                {% csrf_token %}
+                {{ marks.date.as_hidden }}{{ marks.date.errors }}
+                {{ marks.habits.errors }}
+                {% if marks.habits.field.queryset %}
+                    <div class="day-checklist" role="group" aria-labelledby="habit-marks-title">{{ marks.habits }}</div>
+                    <div class="diary-actions">
+                        <button class="primary-link" type="submit" name="action" value="mark">Сохранить отметки</button>
+                    </div>
+                {% else %}
+                    <p>Добавьте первую привычку, чтобы отмечать её по дням.</p>
+                {% endif %}
+            </form>
+        </section>
+        <section class="diary-panel" aria-labelledby="habit-add-title">
+            <h2 id="habit-add-title">Добавить привычку</h2>
+            {{ new_habit.non_field_errors }}
+            <form class="habit-add" method="post">
+                {% csrf_token %}
+                <div class="diary-field">
+                    {{ new_habit.name.label_tag }}
+                    {{ new_habit.name }}
+                    {{ new_habit.name.errors }}
+                </div>
+                <button class="primary-link" type="submit" name="action" value="add">Добавить</button>
+            </form>
+        </section>
+        {% if personal %}
+            <section class="diary-panel" aria-labelledby="habit-list-title">
+                <h2 id="habit-list-title">Список привычек</h2>
+                {% for habit in personal %}
+                    <form class="habit-item" method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="habit_id" value="{{ habit.pk }}">
+                        <span>{{ habit.name }}</span>
+                        <button class="secondary-link delete-link" type="submit" name="action" value="delete"
+                                aria-label="Удалить привычку «{{ habit.name }}»">Удалить</button>
+                    </form>
+                {% endfor %}
+            </section>
+        {% endif %}
+    </div>
 {% endblock %}

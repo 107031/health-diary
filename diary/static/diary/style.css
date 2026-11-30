@@ -21,6 +21,9 @@ body {
     flex-direction: column;
     min-height: 100vh;
     margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font: inherit;
 }
 
 a {
@@ -40,26 +43,30 @@ a {
     padding-inline: clamp(16px, 4vw, 48px);
 }
 
-.site-header {
+.site-header.navbar {
+    padding: 0;
     background: var(--header);
     color: #f2faf5;
 }
 
-.header-content, .site-nav, .site-brand {
+.header-content, .site-brand {
     display: flex;
     align-items: center;
 }
 
-.header-content {
+.site-header .header-content {
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 10px 24px;
     padding-block: 14px;
 }
 
-.site-brand {
+.site-brand.navbar-brand {
     gap: 9px;
+    margin: 0;
+    padding: 0;
     color: inherit;
+    font-size: 1rem;
     font-weight: 700;
     text-decoration: none;
 }
@@ -68,6 +75,7 @@ a {
     display: grid;
     width: 29px;
     height: 29px;
+    flex: none;
     place-items: center;
     border-radius: 8px;
     background: #a9dfbf;
@@ -77,12 +85,41 @@ a {
 }
 
 .site-nav {
+    display: flex;
     flex-wrap: wrap;
     gap: 4px;
 }
 
+.site-header .navbar-collapse {
+    justify-content: flex-end;
+}
+
+.site-header .navbar-toggler {
+    display: none;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 5px;
+}
+
+@media (max-width: 991.98px) {
+    .site-header.site-menu-ready .navbar-toggler {
+        display: block;
+    }
+
+    .site-header .navbar-collapse {
+        flex-basis: 100%;
+    }
+
+    .site-header .site-nav {
+        flex-direction: column;
+        padding-top: 6px;
+    }
+}
+
 .site-nav :is(a, button) {
     display: block;
+    width: 100%;
+    min-height: 44px;
     padding: 8px 12px;
     border: 0;
     border-radius: 8px;
@@ -90,6 +127,7 @@ a {
     color: #d0e0d7;
     font: inherit;
     font-weight: 600;
+    text-align: left;
     text-decoration: none;
 }
 
@@ -102,12 +140,15 @@ a {
     color: #fff;
 }
 
-.site-header :focus-visible {
-    outline-color: #a9dfbf;
+.site-header :focus-visible, .site-header .navbar-toggler:focus-visible {
+    outline: 3px solid #a9dfbf;
+    outline-offset: 3px;
+    box-shadow: none;
 }
 
 .site-main {
     flex: 1;
+    min-width: 0;
     padding-block: clamp(24px, 5vw, 48px);
     overflow-wrap: anywhere;
 }
@@ -130,14 +171,60 @@ a {
     font-size: .875rem;
 }
 
+@media (min-width: 992px) {
+    .site-with-sidebar {
+        display: grid;
+        grid-template-columns: 232px minmax(0, 1fr);
+        grid-template-rows: 1fr auto;
+    }
+
+    .site-with-sidebar .site-header {
+        grid-row: 1 / -1;
+        align-items: start;
+    }
+
+    .site-with-sidebar .header-content {
+        display: block;
+        padding: 32px 18px;
+    }
+
+    .site-with-sidebar .site-brand {
+        margin: 0 0 42px 9px;
+        font-size: .94rem;
+    }
+
+    .site-with-sidebar .navbar-collapse {
+        width: 100%;
+    }
+
+    .site-with-sidebar .site-nav {
+        flex-direction: column;
+        width: 100%;
+    }
+}
+
+.home-heading {
+    margin-bottom: 28px;
+}
+
+.home-heading h1 {
+    margin-bottom: 8px;
+}
+
+.home-heading p, .home-note {
+    margin: 0;
+    color: var(--muted);
+}
+
 .home-today {
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 16px;
-    margin-bottom: 28px;
-    padding: clamp(16px, 3vw, 28px);
+    gap: 16px 24px;
+    margin-bottom: 34px;
+    min-height: 169px;
+    padding: clamp(16px, 4vw, 36px);
     border: 1px solid #cbe3d3;
     border-radius: 16px;
     background: #e4f2e9;
@@ -145,9 +232,14 @@ a {
 
 .home-today h2 {
     margin: 0;
+    font-size: clamp(1.5rem, 3vw, 2rem);
 }
 
 .primary-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
     padding: 10px 16px;
     border-radius: 9px;
     background: var(--green);
@@ -160,20 +252,59 @@ a {
     background: #104c3b;
 }
 
-.home-links {
+.home-summary-heading {
     display: flex;
+    align-items: baseline;
+    justify-content: space-between;
     flex-wrap: wrap;
     gap: 10px;
-    padding: 0;
-    list-style: none;
+    margin-bottom: 14px;
 }
 
-.home-links a {
+.home-summary-heading h2 {
+    margin: 0;
+}
+
+.home-summary, .home-today-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+    gap: 12px;
+    width: 100%;
+    margin: 0;
+}
+
+.home-today-metrics {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
+}
+
+.home-summary dt, .home-today-metrics dt {
+    color: var(--muted);
+    font-size: .875rem;
+    font-weight: 500;
+}
+
+.home-summary dd, .home-today-metrics dd {
+    margin: 4px 0 0;
+}
+
+.home-summary strong {
+    font-size: clamp(1.35rem, 2.6vw, 1.95rem);
+    line-height: 1.2;
+}
+
+.home-summary small, .home-summary dd > span {
+    color: var(--muted);
+    font-size: .875rem;
+}
+
+.home-summary dd > :is(span, a) {
     display: block;
-    padding: 9px 14px;
-    border: 1px solid var(--line);
-    border-radius: 9px;
-    background: #fff;
+    margin-top: 5px;
+}
+
+.home-note {
+    width: 100%;
+    white-space: pre-wrap;
 }
 
 .profile-layout {
@@ -263,7 +394,10 @@ button.primary-link, .secondary-link {
 }
 
 .secondary-link {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
     padding: 8px 14px;
     border-color: var(--line);
     border-radius: 9px;
@@ -299,20 +433,42 @@ button.primary-link, .secondary-link {
     margin: 0 0 16px;
 }
 
-.day-picker, .diary-actions {
+.day-picker, .diary-actions, .habit-add, .habit-item {
     display: flex;
     flex-wrap: wrap;
-    align-items: start;
     gap: 10px;
 }
 
 .day-picker {
+    align-items: end;
     margin-bottom: 24px;
 }
 
-.day-picker button {
-    min-height: 42px;
-    margin-top: 26px;
+.habit-add {
+    align-items: end;
+}
+
+.habit-add .diary-field {
+    flex: 1 1 240px;
+}
+
+.habit-item {
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 8px;
+}
+
+.habit-item + .habit-item {
+    border-top: 1px solid var(--line);
+}
+
+.habit-layout {
+    display: grid;
+    gap: 16px;
+}
+
+.habit-layout p:last-child {
+    margin-bottom: 0;
 }
 
 .diary-actions {
@@ -364,7 +520,7 @@ button.primary-link, .secondary-link {
     grid-column: 1 / -1;
 }
 
-.day-form .errorlist, .day-picker .errorlist {
+.day-form .errorlist, .day-picker .errorlist, .habit-layout .errorlist {
     margin: 6px 0 0;
     padding-left: 20px;
     color: #a52a27;
@@ -381,7 +537,7 @@ button.primary-link, .secondary-link {
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 32px;
+    min-height: 44px;
 }
 
 .day-checklist input {
@@ -447,6 +603,8 @@ button.primary-link, .secondary-link {
 
 .chart-plot {
     position: relative;
+    width: 100%;
+    min-width: 0;
     height: 220px;
 }
 
@@ -463,5 +621,18 @@ button.primary-link, .secondary-link {
 @media (max-width: 430px) {
     .day-fields {
         grid-template-columns: minmax(0, 1fr);
+    }
+
+    .day-picker, .habit-add {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .day-date, .diary-actions :is(.primary-link, .secondary-link), .home-today .primary-link {
+        width: 100%;
+    }
+
+    .home-today {
+        min-height: 0;
     }
 }
