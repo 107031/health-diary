@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Дневник здоровья{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'diary/style.css' %}">
+    {% block extra_head %}{% endblock %}
 </head>
 <body>
     {% with current_page=request.resolver_match.url_name %}

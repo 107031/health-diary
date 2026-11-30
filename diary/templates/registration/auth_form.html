@@ -1,0 +1,19 @@
+{% extends "diary/base.html" %}
+{% load static %}
+
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'diary/auth.css' %}">
+{% endblock %}
+
+{% block content %}
+    <section class="auth-card" aria-labelledby="auth-title">
+        <h1 id="auth-title">{% block heading %}{% endblock %}</h1>
+        <form class="auth-form" method="post" novalidate>
+            {% csrf_token %}
+            {{ form.as_div }}
+            {% block hidden_fields %}{% endblock %}
+            <button class="primary-link" type="submit">{% block submit_label %}{% endblock %}</button>
+        </form>
+        <p class="auth-alternative">{% block alternative %}{% endblock %}</p>
+    </section>
+{% endblock %}

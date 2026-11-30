@@ -1,0 +1,82 @@
+.auth-card {
+    --error: #942924;
+    width: 100%;
+    max-width: 490px;
+    margin-inline: auto;
+    padding: clamp(18px, 4vw, 32px);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: #fff;
+}
+
+.auth-card h1 {
+    margin-bottom: 22px;
+}
+
+.auth-form {
+    display: grid;
+    gap: 16px;
+}
+
+.auth-form label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 600;
+}
+
+.auth-form input:not([type="hidden"]) {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 11px;
+    border: 1px solid #bdcdc4;
+    border-radius: 8px;
+    background: #fbfcfb;
+    color: var(--ink);
+    font: inherit;
+}
+
+.auth-form .helptext {
+    margin-bottom: 7px;
+    color: var(--muted);
+    font-size: .875rem;
+}
+
+.auth-form .helptext ul {
+    margin-block: 4px 0;
+    padding-inline-start: 18px;
+}
+
+.auth-form .errorlist {
+    margin: 0 0 6px;
+    padding-inline-start: 0;
+    list-style: none;
+    color: var(--error);
+    font-size: .875rem;
+    font-weight: 600;
+}
+
+.auth-form .errorlist.nonfield {
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid #ecc7c2;
+    border-radius: 8px;
+    background: #fff3f1;
+}
+
+.auth-form input[aria-invalid="true"] {
+    border-color: var(--error);
+}
+
+.auth-form .primary-link {
+    min-height: 44px;
+    border: 0;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.auth-alternative {
+    margin: 18px 0 0;
+    color: var(--muted);
+    font-size: .9rem;
+}
