@@ -128,7 +128,7 @@
             </section>
         </div>
         <div class="diary-actions day-save">
-            <button class="primary-link" type="submit">Сохранить за {{ day|date:'d.m.Y' }}</button>
+            <button id="day-action" class="primary-link" type="submit" data-continue="Продолжить">Сохранить за {{ day|date:'d.m.Y' }}</button>
         </div>
         <p id="day-quick-status" class="visually-hidden" role="status"></p>
     </form>

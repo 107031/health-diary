@@ -7,14 +7,21 @@
     const tabList = editor.querySelector('[role="tablist"]');
     const tabs = Array.from(tabList.querySelectorAll('[role="tab"]'));
     const panes = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
+    const action = editor.querySelector('#day-action');
+    const saveLabel = action.textContent;
+    const lastIndex = tabs.length - 1;
+    let activeIndex = 0;
 
-    function showPane(activeIndex) {
+    function showPane(nextIndex) {
+        activeIndex = nextIndex;
         tabs.forEach((tab, index) => {
             const active = index === activeIndex;
             tab.setAttribute('aria-selected', String(active));
             tab.tabIndex = active ? 0 : -1;
             panes[index].hidden = !active;
         });
+        action.textContent = activeIndex === lastIndex ? saveLabel : action.dataset.continue;
+        action.formNoValidate = activeIndex !== lastIndex;
     }
 
     panes.forEach(pane => pane.setAttribute('role', 'tabpanel'));
@@ -36,6 +43,21 @@
     });
     showPane(Math.max(0, panes.findIndex(pane => pane.hasAttribute('data-errors'))));
     tabList.hidden = false;
+
+    editor.addEventListener('submit', event => {
+        if (activeIndex === lastIndex) return;
+        event.preventDefault();
+        const invalid = panes[activeIndex].querySelector(':invalid');
+        if (invalid) {
+            const details = invalid.closest('details');
+            if (details) details.open = true;
+            invalid.reportValidity();
+            return;
+        }
+        showPane(activeIndex + 1);
+        tabs[activeIndex].focus({ preventScroll: true });
+        tabList.scrollIntoView({ block: 'nearest' });
+    });
 
     editor.addEventListener('invalid', event => {
         if (editor.querySelector(':invalid') !== event.target) return;

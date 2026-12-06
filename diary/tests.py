@@ -162,6 +162,7 @@ class FrontendIntegrationTests(TestCase):
         self.assertContains(reopened, 'type="radio"', count=10)
         self.assertContains(reopened, '<summary>Другой день</summary>')
         self.assertContains(reopened, 'aria-controls="day-note"')
+        self.assertContains(reopened, 'data-continue="Продолжить"')
         self.assertContains(reopened, 'id="day-note" class="diary-panel day-pane" aria-labelledby="tab-note"')
 
         statistics = self.client.get(reverse('statistics'))
