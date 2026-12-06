@@ -2,6 +2,9 @@
 {% load static %}
 {% block title %}Статистика — Дневник здоровья{% endblock %}
 {% block extra_head %}
+    {% if observations %}
+        <script defer src="{% static 'diary/statistics-explanation.js' %}"></script>
+    {% endif %}
     {% if data %}
         <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
         <script defer src="{% static 'diary/statistics.js' %}"></script>

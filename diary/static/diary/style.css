@@ -881,6 +881,48 @@ button.primary-link, .secondary-link {
     margin-bottom: 0;
 }
 
+#statistics-explanation {
+    margin-top: 10px;
+}
+
+.explanation-notes {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    width: fit-content;
+    min-height: 44px;
+    padding-block: 4px;
+    margin-bottom: 6px;
+    cursor: pointer;
+}
+
+.explanation-notes input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 3px 0 0;
+    accent-color: var(--green);
+}
+
+.explanation-notes small {
+    display: block;
+    color: var(--muted);
+}
+
+#statistics-explanation button:disabled {
+    cursor: default;
+    opacity: .7;
+}
+
+#explanation-status {
+    margin: 8px 0 0;
+    overflow-wrap: anywhere;
+}
+
+#explanation-status:empty {
+    margin: 0;
+}
+
 .observation {
     padding-block: 12px;
     border-top: 1px solid var(--line);

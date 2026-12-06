@@ -1,5 +1,5 @@
 from .observations import observations
-from .summary import summary
+from .summary import statistics_explanation, summary
 from django.urls import path
 from django.contrib.auth import views as auth_views
 
@@ -25,3 +25,4 @@ urlpatterns.append(path('stats/summary/', summary, name='stats_summary'))
 urlpatterns.append(path('observations/', observations, name='observations'))
 
 urlpatterns.append(path('stats/', summary, name='statistics'))
+urlpatterns.append(path('stats/explanation/', statistics_explanation, name='statistics_explanation'))

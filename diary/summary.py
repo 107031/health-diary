@@ -1,3 +1,4 @@
+import os
 from datetime import timedelta
 from decimal import Decimal
 
@@ -6,8 +7,9 @@ from django.db.models import Avg, Sum
 from django.http import JsonResponse
 from django.shortcuts import render
 from django.utils import timezone
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_GET, require_POST
 
+from .ai import summarize_observations
 from .analysis import analyze
 from .models import DailyEntry, Goal, Habit, HabitMark, Workout
 
@@ -18,6 +20,12 @@ CHART_METRICS = {
     'calories': ('Калории', 'ккал'),
     'activity_min': ('Активность', 'мин'),
 }
+PERIOD_DAYS = {'week': 7, 'month': 30}
+
+
+def period_range(days):
+    end = timezone.localdate()
+    return end - timedelta(days=days - 1), end
 
 
 def chart_data(entries, start, days):
@@ -39,12 +47,11 @@ def chart_data(entries, start, days):
 @require_GET
 def summary(request):
     period = request.GET.get('period', 'week')
-    days = {'week': 7, 'month': 30}.get(period)
+    days = PERIOD_DAYS.get(period)
     if days is None:
         return JsonResponse({'error': 'Выберите week или month.'}, status=400)
 
-    end = timezone.localdate()
-    start = end - timedelta(days=days - 1)
+    start, end = period_range(days)
     diary = DailyEntry.objects.filter(user=request.user)
     entries = diary.filter(date__range=(start, end))
     averages = entries.aggregate(**{
@@ -86,3 +93,40 @@ def summary(request):
             context['data'] = chart_data(entries, start, days)
         return render(request, 'diary/statistics.html', context)
     return JsonResponse(context)
+
+
+@login_required
+@require_POST
+def statistics_explanation(request):
+    period = request.POST.get('period')
+    days = PERIOD_DAYS.get(period)
+    if days is None:
+        return JsonResponse({'error': 'Выберите week или month.'}, status=400)
+
+    start, end = period_range(days)
+    result = analyze(request.user, start, end)
+    if not result['observations']:
+        message = ('Для поиска связей нужны оба показателя за семь общих дней.'
+                   if result['missing'] else 'За этот период заметных связей не обнаружено.')
+        return JsonResponse({'error': message}, status=422)
+
+    api_key = os.environ.get('DEEPSEEK_API_KEY', '').strip()
+    if not api_key:
+        return JsonResponse({'error': 'ИИ пока не настроен.'}, status=503)
+
+    include_notes = request.POST.get('include_notes') == '1'
+    notes = []
+    if include_notes:
+        texts = (DailyEntry.objects.filter(user=request.user, date__range=(start, end))
+                 .exclude(note='').order_by('date').values_list('note', flat=True))
+        notes = [text for note in texts if (text := note.strip())]
+
+    try:
+        summary = summarize_observations(api_key, period, result['observations'], notes)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        summary = {}
+    if not summary.get('explanation'):
+        return JsonResponse({'error': 'Не удалось подвести итог. Попробуйте ещё раз.'}, status=502)
+    if include_notes and not notes:
+        summary['no_notes'] = True
+    return JsonResponse(summary)

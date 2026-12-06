@@ -230,3 +230,5 @@ staticfiles/
 
 # Секреты
 .env
+.env.*
+!.env.example

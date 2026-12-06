@@ -3,6 +3,20 @@
     <h2 id="observations-title">Главное наблюдение</h2>
     <p class="observation-lead">{{ observations.0.conclusion }}</p>
     <p class="observation-note">Дней в расчёте · {{ observations.0.count }}</p>
+    <form id="statistics-explanation" action="{% url 'statistics_explanation' %}" method="post" hidden>
+        {% csrf_token %}
+        <input type="hidden" name="period" value="{{ period }}">
+        <label class="explanation-notes">
+            <input type="checkbox" name="include_notes" value="1" autocomplete="off"
+                   aria-labelledby="explanation-notes-label" aria-describedby="explanation-notes-description">
+            <span>
+                <span id="explanation-notes-label">Учесть заметки</span>
+                <small id="explanation-notes-description">С галочкой DeepSeek получит текст заметок за выбранный период.</small>
+            </span>
+        </label>
+        <button class="secondary-link" type="submit" aria-controls="explanation-status">Подвести итог за период</button>
+        <p id="explanation-status" role="status"></p>
+    </form>
     <details>
         <summary>Все наблюдения и расчёты ({{ observations|length }})</summary>
         <ul class="observation-list">
