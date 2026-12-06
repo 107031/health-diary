@@ -1,5 +1,7 @@
 {% extends 'diary/base.html' %}
+{% load static l10n %}
 {% block title %}Мой день — Дневник здоровья{% endblock %}
+{% block extra_head %}<script defer src="{% static 'diary/day.js' %}"></script>{% endblock %}
 {% block content %}
     <header class="day-heading">
         <h1>Мой день</h1>
@@ -35,6 +37,28 @@
                                 <div class="diary-field">
                                     {{ field.label_tag }}
                                     {{ field }}
+                                    {% if field.name == 'sleep_hours' %}
+                                        <div class="day-quick" hidden>
+                                            <button type="button" data-value="6">6 ч</button>
+                                            <button type="button" data-value="7">7 ч</button>
+                                            <button type="button" data-value="8">8 ч</button>
+                                        </div>
+                                    {% elif field.name == 'weight_kg' and previous_weight != None %}
+                                        <div class="day-quick" hidden>
+                                            <button type="button" data-value="{{ previous_weight|unlocalize }}" aria-label="Взять прошлый вес {{ previous_weight|floatformat:'-1' }} кг">{{ previous_weight|floatformat:'-1' }} кг · прошлый</button>
+                                        </div>
+                                    {% elif field.name == 'calories' %}
+                                        <div class="day-quick" hidden>
+                                            <button type="button" data-step="100" data-max="10000">+100</button>
+                                            <button type="button" data-step="500" data-max="10000">+500</button>
+                                        </div>
+                                    {% elif field.name == 'water_ml' %}
+                                        <div class="day-quick" hidden>
+                                            <button type="button" data-step="250">+250</button>
+                                            <button type="button" data-step="500">+500</button>
+                                            <button type="button" data-step="-250">−250</button>
+                                        </div>
+                                    {% endif %}
                                     {{ field.errors }}
                                 </div>
                             {% endif %}
@@ -67,6 +91,17 @@
                                     <div class="diary-field">
                                         {{ field.label_tag }}
                                         {{ field }}
+                                        <div class="day-quick" hidden>
+                                            {% if field.name == 'activity' %}
+                                                {% for name in recent_activities %}
+                                                    <button type="button" data-value="{{ name }}">{{ name }}</button>
+                                                {% endfor %}
+                                            {% else %}
+                                                <button type="button" data-value="15">15 мин</button>
+                                                <button type="button" data-value="30">30 мин</button>
+                                                <button type="button" data-value="60">60 мин</button>
+                                            {% endif %}
+                                        </div>
                                         {{ field.errors }}
                                     </div>
                                 {% endif %}
@@ -79,7 +114,7 @@
                     <h2 id="habits-title">Выполненные привычки</h2>
                     {{ marks.habits.errors }}
                     {% if marks.habits.field.queryset %}
-                        <div class="day-checklist">{{ marks.habits }}</div>
+                        <div class="day-choices day-habits">{{ marks.habits }}</div>
                     {% else %}
                         <a href="{% url 'habits' %}">Добавить привычку</a>
                     {% endif %}
@@ -89,17 +124,6 @@
         <div class="diary-actions">
             <button class="primary-link" type="submit">Сохранить за {{ day|date:'d.m.Y' }}</button>
         </div>
+        <p id="day-quick-status" class="visually-hidden" role="status"></p>
     </form>
-    <script>
-        const editor = document.querySelector('#edit-day');
-        const editorValues = () => new URLSearchParams(new FormData(editor)).toString();
-        const initialValues = editorValues();
-
-        document.querySelector('#open-day').addEventListener('submit', (event) => {
-            const unsaved = editor.hasAttribute('data-unsaved') || editorValues() !== initialValues;
-            if (unsaved && !window.confirm('Открыть день без сохранения изменений?')) {
-                event.preventDefault();
-            }
-        });
-    </script>
 {% endblock %}

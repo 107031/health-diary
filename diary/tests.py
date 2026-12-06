@@ -182,6 +182,19 @@ class FrontendIntegrationTests(TestCase):
         self.assertContains(response, 'Укажите длительность в минутах.')
         self.assertFalse(self.entry.workouts.filter(activity_type__name='Бег').exists())
 
+    def test_day_form_suggests_only_previous_weight_and_own_recent_activities(self):
+        self.older.weight_kg = Decimal('73.4')
+        self.older.save(update_fields=['weight_kg'])
+        activity = ActivityType.objects.create(name='Плавание')
+        Workout.objects.create(entry=self.other_entry, activity_type=activity, duration_min=30)
+
+        response = self.client.get(reverse('save_day'))
+        self.assertEqual(response.context['previous_weight'], Decimal('73.4'))
+        self.assertEqual(response.context['recent_activities'], ['Ходьба'])
+        self.assertContains(response, 'data-value="73.4"')
+        self.assertContains(response, 'data-step="250"')
+        self.assertContains(response, 'data-value="30"')
+
     def test_history_only_shows_own_entries_and_requires_post_to_delete(self):
         response = self.client.get(reverse('history'))
         self.assertEqual([(entry.pk, entry.activity_minutes) for entry in response.context['entries']],

@@ -617,6 +617,39 @@ button.primary-link, .secondary-link {
     text-underline-offset: 3px;
 }
 
+.day-quick:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 6px;
+}
+
+.day-quick button {
+    min-width: 44px;
+    max-width: 100%;
+    min-height: 44px;
+    padding: 4px 8px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #eaf0eb;
+    color: var(--ink);
+    font: inherit;
+    font-size: .875rem;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.day-quick button[aria-pressed="true"] {
+    border-color: var(--green);
+    background: var(--green);
+    color: #fff;
+}
+
+.day-habits label {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
 .day-details {
     margin-top: 12px;
 }
@@ -643,14 +676,14 @@ button.primary-link, .secondary-link {
     color: var(--muted);
 }
 
-.day-checklist label {
+.habit-layout .day-checklist label {
     display: flex;
     align-items: center;
     gap: 8px;
     min-height: 44px;
 }
 
-.day-checklist input {
+.habit-layout .day-checklist input {
     width: 17px;
     height: 17px;
     margin: 0;
