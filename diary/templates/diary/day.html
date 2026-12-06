@@ -1,7 +1,7 @@
 {% extends 'diary/base.html' %}
 {% load static l10n %}
 {% block title %}Мой день — Дневник здоровья{% endblock %}
-{% block extra_head %}<script defer src="{% static 'diary/day.js' %}"></script>{% endblock %}
+{% block style_version %}?v=sections-2{% endblock %}
 {% block content %}
     <header class="day-heading">
         <h1>Мой день</h1>
@@ -24,11 +24,11 @@
         <input type="hidden" name="browser_form" value="1">
         {{ form.non_field_errors }}
         {% if not picker.date.errors %}{{ form.date.errors }}{% endif %}
-        <div class="day-tabs" role="tablist" aria-label="Разделы записи" hidden>
-            <button type="button" role="tab" id="tab-metrics" aria-controls="day-metrics">Показатели</button>
-            <button type="button" role="tab" id="tab-activity" aria-controls="day-activity">Активность</button>
-            <button type="button" role="tab" id="tab-note" aria-controls="day-note">Заметка</button>
-        </div>
+        <nav class="day-tabs" aria-label="Разделы записи">
+            <a href="#day-metrics" id="tab-metrics" aria-controls="day-metrics">Показатели</a>
+            <a href="#day-activity" id="tab-activity" aria-controls="day-activity">Активность</a>
+            <a href="#day-note" id="tab-note" aria-controls="day-note">Заметка</a>
+        </nav>
         <div class="day-layout">
             <div class="day-side day-pane" id="day-metrics" aria-labelledby="tab-metrics"{% if form.errors and not form.note.errors %} data-errors{% endif %}>
                 <div class="diary-panel day-mood">
@@ -132,4 +132,5 @@
         </div>
         <p id="day-quick-status" class="visually-hidden" role="status"></p>
     </form>
+    <script async src="{% static 'diary/day.js' %}?v=sections-2"></script>
 {% endblock %}

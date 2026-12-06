@@ -4,8 +4,8 @@
     const initialValues = editorValues();
     const status = document.querySelector('#day-quick-status');
     const number = new Intl.NumberFormat('ru-RU');
-    const tabList = editor.querySelector('[role="tablist"]');
-    const tabs = Array.from(tabList.querySelectorAll('[role="tab"]'));
+    const tabList = editor.querySelector('.day-tabs');
+    const tabs = Array.from(tabList.querySelectorAll('a'));
     const panes = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
     const action = editor.querySelector('#day-action');
     const saveLabel = action.textContent;
@@ -24,11 +24,17 @@
         action.formNoValidate = activeIndex !== lastIndex;
     }
 
+    tabList.setAttribute('role', 'tablist');
     panes.forEach(pane => pane.setAttribute('role', 'tabpanel'));
     tabs.forEach((tab, index) => {
-        tab.addEventListener('click', () => showPane(index));
+        tab.setAttribute('role', 'tab');
+        tab.addEventListener('click', event => {
+            event.preventDefault();
+            showPane(index);
+        });
         tab.addEventListener('keydown', event => {
             const keyTargets = {
+                ' ': index,
                 ArrowLeft: (index + tabs.length - 1) % tabs.length,
                 ArrowRight: (index + 1) % tabs.length,
                 Home: 0,
@@ -41,8 +47,9 @@
             tabs[next].focus();
         });
     });
-    showPane(Math.max(0, panes.findIndex(pane => pane.hasAttribute('data-errors'))));
-    tabList.hidden = false;
+    const errorIndex = panes.findIndex(pane => pane.hasAttribute('data-errors'));
+    const linkedIndex = tabs.findIndex(tab => tab.hash === window.location.hash);
+    showPane(errorIndex >= 0 ? errorIndex : Math.max(0, linkedIndex));
 
     editor.addEventListener('submit', event => {
         if (activeIndex === lastIndex) return;
