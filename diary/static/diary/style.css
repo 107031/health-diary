@@ -477,14 +477,50 @@ button.primary-link, .secondary-link {
 
 .day-layout, .day-fields {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
     align-items: start;
+}
+
+.day-form {
+    max-width: 760px;
+}
+
+.day-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.day-tabs:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+
+.day-tabs button {
+    min-height: 44px;
+    padding: 6px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.day-tabs button[aria-selected="true"] {
+    border-color: var(--green);
+    background: var(--green);
+    color: #fff;
 }
 
 .day-side, .history-list {
     display: grid;
     gap: 16px;
+}
+
+.day-pane[hidden] {
+    display: none;
 }
 
 .diary-field label {
@@ -624,7 +660,7 @@ button.primary-link, .secondary-link {
     margin-top: 6px;
 }
 
-.day-quick button {
+.day-quick button, .day-stepper button {
     min-width: 44px;
     max-width: 100%;
     min-height: 44px;
@@ -637,6 +673,26 @@ button.primary-link, .secondary-link {
     font-size: .875rem;
     overflow-wrap: anywhere;
     cursor: pointer;
+}
+
+.day-stepper:has(button:not([hidden])) {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    gap: 5px;
+}
+
+.day-stepper input {
+    text-align: center;
+    appearance: textfield;
+}
+
+.day-stepper input::-webkit-inner-spin-button {
+    appearance: none;
+}
+
+.day-stepper button {
+    font-size: 1rem;
+    font-weight: 700;
 }
 
 .day-quick button[aria-pressed="true"] {
@@ -837,19 +893,24 @@ button.primary-link, .secondary-link {
 }
 
 @media (max-width: 720px) {
-    .day-layout {
-        grid-template-columns: minmax(0, 1fr);
+    .day-save {
+        position: sticky;
+        bottom: 0;
+        z-index: 1;
+        margin-top: 12px;
+        padding: 10px 0 max(10px, env(safe-area-inset-bottom));
+        border-top: 1px solid var(--line);
+        background: var(--page);
+    }
+
+    .day-save button {
+        width: 100%;
     }
 }
 
 @media (max-width: 430px) {
     .day-fields {
         grid-template-columns: minmax(0, 1fr);
-    }
-
-    .day-metrics {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
     }
 
     .day-picker, .habit-add {

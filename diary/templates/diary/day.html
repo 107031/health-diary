@@ -24,19 +24,32 @@
         <input type="hidden" name="browser_form" value="1">
         {{ form.non_field_errors }}
         {% if not picker.date.errors %}{{ form.date.errors }}{% endif %}
+        <div class="day-tabs" role="tablist" aria-label="Разделы записи" hidden>
+            <button type="button" role="tab" id="tab-metrics" aria-controls="day-metrics">Показатели</button>
+            <button type="button" role="tab" id="tab-activity" aria-controls="day-activity">Активность</button>
+            <button type="button" role="tab" id="tab-note" aria-controls="day-note">Заметка</button>
+        </div>
         <div class="day-layout">
-            <div class="day-side">
+            <div class="day-side day-pane" id="day-metrics" aria-labelledby="tab-metrics"{% if form.errors and not form.note.errors %} data-errors{% endif %}>
                 <div class="diary-panel day-mood">
                     {% include 'diary/day_choices.html' with field=form.mood %}
                 </div>
                 <section class="diary-panel" aria-labelledby="metrics-title">
                     <h2 id="metrics-title">Показатели</h2>
-                    <div class="day-fields day-metrics">
+                    <div class="day-fields">
                         {% for field in form %}
                             {% if field.name != 'date' and field.name != 'note' and field.name != 'mood' %}
                                 <div class="diary-field">
                                     {{ field.label_tag }}
-                                    {{ field }}
+                                    {% if field.name == 'sleep_hours' %}
+                                        {% include 'diary/day_stepper.html' with step='0.5' decrease='-0.5' maximum='24' %}
+                                    {% elif field.name == 'calories' %}
+                                        {% include 'diary/day_stepper.html' with step='100' decrease='-100' maximum='10000' %}
+                                    {% elif field.name == 'water_ml' %}
+                                        {% include 'diary/day_stepper.html' with step='250' decrease='-250' %}
+                                    {% else %}
+                                        {{ field }}
+                                    {% endif %}
                                     {% if field.name == 'sleep_hours' %}
                                         <div class="day-quick" hidden>
                                             <button type="button" data-value="6">6 ч</button>
@@ -47,34 +60,15 @@
                                         <div class="day-quick" hidden>
                                             <button type="button" data-value="{{ previous_weight|unlocalize }}" aria-label="Взять прошлый вес {{ previous_weight|floatformat:'-1' }} кг">{{ previous_weight|floatformat:'-1' }} кг · прошлый</button>
                                         </div>
-                                    {% elif field.name == 'calories' %}
-                                        <div class="day-quick" hidden>
-                                            <button type="button" data-step="100" data-max="10000">+100</button>
-                                            <button type="button" data-step="500" data-max="10000">+500</button>
-                                        </div>
-                                    {% elif field.name == 'water_ml' %}
-                                        <div class="day-quick" hidden>
-                                            <button type="button" data-step="250">+250</button>
-                                            <button type="button" data-step="500">+500</button>
-                                            <button type="button" data-step="-250">−250</button>
-                                        </div>
                                     {% endif %}
                                     {{ field.errors }}
                                 </div>
                             {% endif %}
                         {% endfor %}
                     </div>
-                    <details class="day-details"{% if form.note.value or form.note.errors %} open{% endif %}>
-                        <summary>Заметка</summary>
-                        <div class="diary-field">
-                            <label for="{{ form.note.id_for_label }}">Текст заметки</label>
-                            {{ form.note }}
-                            {{ form.note.errors }}
-                        </div>
-                    </details>
                 </section>
             </div>
-            <div class="day-side">
+            <div class="day-side day-pane" id="day-activity" aria-labelledby="tab-activity"{% if activity.errors or marks.habits.errors %} data-errors{% endif %}>
                 <section class="diary-panel" aria-labelledby="activity-title">
                     <h2 id="activity-title">Физическая активность</h2>
                     {% if entry.workouts.all %}
@@ -90,7 +84,11 @@
                                 {% if field.name != 'intensity' %}
                                     <div class="diary-field">
                                         {{ field.label_tag }}
-                                        {{ field }}
+                                        {% if field.name == 'duration_min' %}
+                                            {% include 'diary/day_stepper.html' with step='15' decrease='-15' maximum='1440' %}
+                                        {% else %}
+                                            {{ field }}
+                                        {% endif %}
                                         <div class="day-quick" hidden>
                                             {% if field.name == 'activity' %}
                                                 {% for name in recent_activities %}
@@ -120,8 +118,16 @@
                     {% endif %}
                 </section>
             </div>
+            <section id="day-note" class="diary-panel day-pane" aria-labelledby="tab-note"{% if form.note.errors %} data-errors{% endif %}>
+                <h2>Заметка</h2>
+                <div class="diary-field">
+                    <label for="{{ form.note.id_for_label }}">Текст заметки</label>
+                    {{ form.note }}
+                    {{ form.note.errors }}
+                </div>
+            </section>
         </div>
-        <div class="diary-actions">
+        <div class="diary-actions day-save">
             <button class="primary-link" type="submit">Сохранить за {{ day|date:'d.m.Y' }}</button>
         </div>
         <p id="day-quick-status" class="visually-hidden" role="status"></p>

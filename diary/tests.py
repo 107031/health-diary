@@ -161,7 +161,8 @@ class FrontendIntegrationTests(TestCase):
         self.assertEqual(entry.workouts.get().intensity, 2)
         self.assertContains(reopened, 'type="radio"', count=10)
         self.assertContains(reopened, '<summary>Другой день</summary>')
-        self.assertContains(reopened, '<details class="day-details" open>')
+        self.assertContains(reopened, 'aria-controls="day-note"')
+        self.assertContains(reopened, 'id="day-note" class="diary-panel day-pane" aria-labelledby="tab-note"')
 
         statistics = self.client.get(reverse('statistics'))
         self.assertEqual(statistics.context['data']['series']['sleep_hours'][-1], 8.5)
@@ -178,6 +179,7 @@ class FrontendIntegrationTests(TestCase):
     def test_activity_validation_reopens_optional_fields(self):
         url = f"{reverse('save_day')}?date={self.today.isoformat()}"
         response = self.client.post(url, {'browser_form': '1', 'activity': 'Бег', 'mood': ''})
+        self.assertContains(response, 'id="day-activity" aria-labelledby="tab-activity" data-errors')
         self.assertContains(response, '<details class="day-details" open>\n                        <summary>Добавить активность</summary>')
         self.assertContains(response, 'Укажите длительность в минутах.')
         self.assertFalse(self.entry.workouts.filter(activity_type__name='Бег').exists())

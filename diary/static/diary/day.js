@@ -4,6 +4,46 @@
     const initialValues = editorValues();
     const status = document.querySelector('#day-quick-status');
     const number = new Intl.NumberFormat('ru-RU');
+    const tabList = editor.querySelector('[role="tablist"]');
+    const tabs = Array.from(tabList.querySelectorAll('[role="tab"]'));
+    const panes = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
+
+    function showPane(activeIndex) {
+        tabs.forEach((tab, index) => {
+            const active = index === activeIndex;
+            tab.setAttribute('aria-selected', String(active));
+            tab.tabIndex = active ? 0 : -1;
+            panes[index].hidden = !active;
+        });
+    }
+
+    panes.forEach(pane => pane.setAttribute('role', 'tabpanel'));
+    tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => showPane(index));
+        tab.addEventListener('keydown', event => {
+            const keyTargets = {
+                ArrowLeft: (index + tabs.length - 1) % tabs.length,
+                ArrowRight: (index + 1) % tabs.length,
+                Home: 0,
+                End: tabs.length - 1,
+            };
+            if (!Object.hasOwn(keyTargets, event.key)) return;
+            event.preventDefault();
+            const next = keyTargets[event.key];
+            showPane(next);
+            tabs[next].focus();
+        });
+    });
+    showPane(Math.max(0, panes.findIndex(pane => pane.hasAttribute('data-errors'))));
+    tabList.hidden = false;
+
+    editor.addEventListener('invalid', event => {
+        if (editor.querySelector(':invalid') !== event.target) return;
+        const index = panes.indexOf(event.target.closest('.day-pane'));
+        if (index >= 0) showPane(index);
+        const details = event.target.closest('details');
+        if (details) details.open = true;
+    }, true);
 
     document.querySelector('#open-day').addEventListener('submit', event => {
         const unsaved = editor.hasAttribute('data-unsaved') || editorValues() !== initialValues;
@@ -12,7 +52,7 @@
         }
     });
 
-    editor.querySelectorAll('.day-quick').forEach(group => {
+    editor.querySelectorAll('.day-quick, .day-stepper').forEach(group => {
         const field = group.closest('.diary-field').querySelector('input');
         const numeric = field.type === 'number';
         const presets = group.querySelectorAll('[data-value]');
@@ -33,7 +73,7 @@
                 field.value = value;
             } else {
                 const current = Number.isFinite(field.valueAsNumber) ? field.valueAsNumber : 0;
-                const limit = Number(max ?? (field.max || Number.MAX_SAFE_INTEGER));
+                const limit = Number(max ?? group.dataset.max ?? (field.max || Number.MAX_SAFE_INTEGER));
                 field.value = String(Math.max(0, Math.min(limit, current + Number(step))));
             }
             field.dispatchEvent(new Event('input', { bubbles: true }));
@@ -44,5 +84,6 @@
         field.addEventListener('input', syncPresets);
         syncPresets();
         group.hidden = false;
+        group.querySelectorAll('button[hidden]').forEach(button => { button.hidden = false; });
     });
 })();

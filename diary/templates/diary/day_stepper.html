@@ -1,0 +1,5 @@
+<div class="day-stepper"{% if maximum %} data-max="{{ maximum }}"{% endif %}>
+    <button hidden type="button" data-step="{{ decrease }}" aria-label="Уменьшить — {{ field.label }}">−</button>
+    {{ field }}
+    <button hidden type="button" data-step="{{ step }}" aria-label="Увеличить — {{ field.label }}">+</button>
+</div>
