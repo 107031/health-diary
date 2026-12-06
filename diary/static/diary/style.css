@@ -526,6 +526,10 @@ button.primary-link, .secondary-link {
     display: none;
 }
 
+.day-save [hidden] {
+    display: none;
+}
+
 .diary-field label {
     display: block;
     margin-bottom: 5px;

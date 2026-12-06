@@ -1,7 +1,7 @@
 {% extends 'diary/base.html' %}
 {% load static l10n %}
 {% block title %}Мой день — Дневник здоровья{% endblock %}
-{% block style_version %}?v=sections-2{% endblock %}
+{% block style_version %}?v=sections-3{% endblock %}
 {% block content %}
     <header class="day-heading">
         <h1>Мой день</h1>
@@ -128,9 +128,10 @@
             </section>
         </div>
         <div class="diary-actions day-save">
-            <button id="day-action" class="primary-link" type="submit" data-continue="Продолжить">Сохранить за {{ day|date:'d.m.Y' }}</button>
+            <button id="day-continue" class="primary-link" type="button" hidden>Продолжить</button>
+            <button id="day-action" class="primary-link" type="submit">Сохранить за {{ day|date:'d.m.Y' }}</button>
         </div>
         <p id="day-quick-status" class="visually-hidden" role="status"></p>
     </form>
-    <script async src="{% static 'diary/day.js' %}?v=sections-2"></script>
+    <script async src="{% static 'diary/day.js' %}?v=sections-3"></script>
 {% endblock %}

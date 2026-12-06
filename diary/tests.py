@@ -163,8 +163,8 @@ class FrontendIntegrationTests(TestCase):
         self.assertContains(reopened, '<summary>Другой день</summary>')
         self.assertContains(reopened, 'aria-controls="day-note"')
         self.assertContains(reopened, '<nav class="day-tabs" aria-label="Разделы записи">')
-        self.assertContains(reopened, '<script async src="/static/diary/day.js?v=sections-2"></script>')
-        self.assertContains(reopened, 'data-continue="Продолжить"')
+        self.assertContains(reopened, '<script async src="/static/diary/day.js?v=sections-3"></script>')
+        self.assertContains(reopened, '<button id="day-continue" class="primary-link" type="button" hidden>Продолжить</button>')
         self.assertContains(reopened, 'id="day-note" class="diary-panel day-pane" aria-labelledby="tab-note"')
 
         statistics = self.client.get(reverse('statistics'))

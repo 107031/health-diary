@@ -48,6 +48,7 @@ class EntryForm(DayForm, forms.ModelForm):
     class Meta:
         model = DailyEntry
         fields = ['date', 'sleep_hours', 'weight_kg', 'calories', 'water_ml', 'mood', 'note']
+        widgets = {'sleep_hours': forms.NumberInput(attrs={'min': 0, 'max': 24})}
 
 
 class ActivityForm(forms.Form):
