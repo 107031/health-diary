@@ -149,14 +149,12 @@ def save_day(request):
             errors.update(activity.errors)
         if not html:
             return JsonResponse({'errors': errors}, status=400)
-    previous_weight = (DailyEntry.objects.filter(user=request.user, date__lt=day, weight_kg__isnull=False)
-                       .values_list('weight_kg', flat=True).first())
     recent_activities = (Workout.objects.filter(entry__user=request.user, entry__date__lte=day)
                          .values('activity_type__name').annotate(last_used=Max('entry__date'))
                          .order_by('-last_used', 'activity_type__name').values_list('activity_type__name', flat=True)[:3])
     return render(request, 'diary/day.html', {
         'form': form, 'activity': activity, 'marks': marks, 'picker': day_picker, 'day': day, 'entry': entry,
-        'saved': request.GET.get('saved') and data is None, 'previous_weight': previous_weight,
+        'saved': request.GET.get('saved') and data is None,
         'recent_activities': list(recent_activities) or ['Прогулка'],
     })
 

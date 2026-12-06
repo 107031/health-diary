@@ -85,7 +85,7 @@
         const presets = group.querySelectorAll('[data-value]');
         const steps = group.querySelectorAll('[data-step]');
         const minimum = Number(field.min || 0);
-        const needsStartingValue = minimum > 0 && group.dataset.start === undefined;
+        const needsStartingValue = minimum > 0;
         const syncButtons = () => {
             presets.forEach(button => {
                 const selected = numeric ? field.valueAsNumber === Number(button.dataset.value)
@@ -105,7 +105,7 @@
             if (step === undefined) {
                 field.value = value;
             } else {
-                const current = Number.isFinite(field.valueAsNumber) ? field.valueAsNumber : Number(group.dataset.start ?? 0);
+                const current = Number.isFinite(field.valueAsNumber) ? field.valueAsNumber : 0;
                 const limit = Number(max ?? group.dataset.max ?? (field.max || Number.MAX_SAFE_INTEGER));
                 const adjusted = Number((current + Number(step)).toFixed(1));
                 field.value = String(Math.max(minimum, Math.min(limit, adjusted)));

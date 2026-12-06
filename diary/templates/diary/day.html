@@ -1,7 +1,7 @@
 {% extends 'diary/base.html' %}
-{% load static l10n %}
+{% load static %}
 {% block title %}Мой день — Дневник здоровья{% endblock %}
-{% block style_version %}?v=sections-4{% endblock %}
+{% block style_version %}?v=sections-5{% endblock %}
 {% block content %}
     <header class="day-heading">
         <h1>Мой день</h1>
@@ -44,7 +44,7 @@
                                     {% if field.name == 'sleep_hours' %}
                                         {% include 'diary/day_stepper.html' with step='0.5' decrease='-0.5' maximum='24' %}
                                     {% elif field.name == 'weight_kg' %}
-                                        {% include 'diary/day_stepper.html' with step='0.1' decrease='-0.1' baseline=previous_weight %}
+                                        {% include 'diary/day_stepper.html' with step='0.1' decrease='-0.1' %}
                                     {% elif field.name == 'calories' %}
                                         {% include 'diary/day_stepper.html' with step='100' decrease='-100' maximum='10000' %}
                                     {% elif field.name == 'water_ml' %}
@@ -57,10 +57,6 @@
                                             <button type="button" data-value="6">6 ч</button>
                                             <button type="button" data-value="7">7 ч</button>
                                             <button type="button" data-value="8">8 ч</button>
-                                        </div>
-                                    {% elif field.name == 'weight_kg' and previous_weight != None %}
-                                        <div class="day-quick" hidden>
-                                            <button type="button" data-value="{{ previous_weight|unlocalize }}" aria-label="Взять прошлый вес {{ previous_weight|floatformat:'-1' }} кг">{{ previous_weight|floatformat:'-1' }} кг · прошлый</button>
                                         </div>
                                     {% endif %}
                                     {{ field.errors }}
@@ -135,5 +131,5 @@
         </div>
         <p id="day-quick-status" class="visually-hidden" role="status"></p>
     </form>
-    <script async src="{% static 'diary/day.js' %}?v=sections-4"></script>
+    <script async src="{% static 'diary/day.js' %}?v=sections-5"></script>
 {% endblock %}

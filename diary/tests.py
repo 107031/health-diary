@@ -163,7 +163,7 @@ class FrontendIntegrationTests(TestCase):
         self.assertContains(reopened, '<summary>Другой день</summary>')
         self.assertContains(reopened, 'aria-controls="day-note"')
         self.assertContains(reopened, '<nav class="day-tabs" aria-label="Разделы записи">')
-        self.assertContains(reopened, '<script async src="/static/diary/day.js?v=sections-4"></script>')
+        self.assertContains(reopened, '<script async src="/static/diary/day.js?v=sections-5"></script>')
         self.assertContains(reopened, '<button id="day-continue" class="primary-link" type="button" hidden>Продолжить</button>')
         self.assertContains(reopened, 'id="day-note" class="diary-panel day-pane" aria-labelledby="tab-note"')
 
@@ -187,17 +187,15 @@ class FrontendIntegrationTests(TestCase):
         self.assertContains(response, 'Укажите длительность в минутах.')
         self.assertFalse(self.entry.workouts.filter(activity_type__name='Бег').exists())
 
-    def test_day_form_suggests_only_previous_weight_and_own_recent_activities(self):
+    def test_day_form_has_weight_steps_and_only_own_recent_activities(self):
         self.older.weight_kg = Decimal('73.4')
         self.older.save(update_fields=['weight_kg'])
         activity = ActivityType.objects.create(name='Плавание')
         Workout.objects.create(entry=self.other_entry, activity_type=activity, duration_min=30)
 
         response = self.client.get(reverse('save_day'))
-        self.assertEqual(response.context['previous_weight'], Decimal('73.4'))
         self.assertEqual(response.context['recent_activities'], ['Ходьба'])
-        self.assertContains(response, 'data-value="73.4"')
-        self.assertContains(response, 'data-start="73.4"')
+        self.assertNotContains(response, '73.4')
         self.assertContains(response, 'data-step="-0.1"')
         self.assertContains(response, 'data-step="0.1"')
         self.assertContains(response, 'data-step="250"')
