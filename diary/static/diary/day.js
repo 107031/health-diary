@@ -83,11 +83,17 @@
         const field = group.closest('.diary-field').querySelector('input');
         const numeric = field.type === 'number';
         const presets = group.querySelectorAll('[data-value]');
-        const syncPresets = () => {
+        const steps = group.querySelectorAll('[data-step]');
+        const minimum = Number(field.min || 0);
+        const needsStartingValue = minimum > 0 && group.dataset.start === undefined;
+        const syncButtons = () => {
             presets.forEach(button => {
                 const selected = numeric ? field.valueAsNumber === Number(button.dataset.value)
                     : field.value === button.dataset.value;
                 button.setAttribute('aria-pressed', String(selected));
+            });
+            steps.forEach(button => {
+                button.disabled = needsStartingValue && !Number.isFinite(field.valueAsNumber);
             });
         };
 
@@ -99,17 +105,18 @@
             if (step === undefined) {
                 field.value = value;
             } else {
-                const current = Number.isFinite(field.valueAsNumber) ? field.valueAsNumber : 0;
+                const current = Number.isFinite(field.valueAsNumber) ? field.valueAsNumber : Number(group.dataset.start ?? 0);
                 const limit = Number(max ?? group.dataset.max ?? (field.max || Number.MAX_SAFE_INTEGER));
-                field.value = String(Math.max(0, Math.min(limit, current + Number(step))));
+                const adjusted = Number((current + Number(step)).toFixed(1));
+                field.value = String(Math.max(minimum, Math.min(limit, adjusted)));
             }
             field.dispatchEvent(new Event('input', { bubbles: true }));
             const label = field.labels[0].textContent.trim().replace(/:$/, '');
             status.textContent = `${label}: ${numeric ? number.format(field.valueAsNumber) : field.value}`;
         });
 
-        field.addEventListener('input', syncPresets);
-        syncPresets();
+        field.addEventListener('input', syncButtons);
+        syncButtons();
         group.hidden = false;
         group.querySelectorAll('button[hidden]').forEach(button => { button.hidden = false; });
     });

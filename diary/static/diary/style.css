@@ -702,6 +702,11 @@ button.primary-link, .secondary-link {
     font-weight: 700;
 }
 
+.day-stepper button:disabled {
+    opacity: .55;
+    cursor: default;
+}
+
 .day-quick button[aria-pressed="true"] {
     border-color: var(--green);
     background: var(--green);

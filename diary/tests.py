@@ -163,7 +163,7 @@ class FrontendIntegrationTests(TestCase):
         self.assertContains(reopened, '<summary>Другой день</summary>')
         self.assertContains(reopened, 'aria-controls="day-note"')
         self.assertContains(reopened, '<nav class="day-tabs" aria-label="Разделы записи">')
-        self.assertContains(reopened, '<script async src="/static/diary/day.js?v=sections-3"></script>')
+        self.assertContains(reopened, '<script async src="/static/diary/day.js?v=sections-4"></script>')
         self.assertContains(reopened, '<button id="day-continue" class="primary-link" type="button" hidden>Продолжить</button>')
         self.assertContains(reopened, 'id="day-note" class="diary-panel day-pane" aria-labelledby="tab-note"')
 
@@ -197,6 +197,9 @@ class FrontendIntegrationTests(TestCase):
         self.assertEqual(response.context['previous_weight'], Decimal('73.4'))
         self.assertEqual(response.context['recent_activities'], ['Ходьба'])
         self.assertContains(response, 'data-value="73.4"')
+        self.assertContains(response, 'data-start="73.4"')
+        self.assertContains(response, 'data-step="-0.1"')
+        self.assertContains(response, 'data-step="0.1"')
         self.assertContains(response, 'data-step="250"')
         self.assertContains(response, 'data-value="30"')
 

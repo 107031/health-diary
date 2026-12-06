@@ -1,7 +1,7 @@
 {% extends 'diary/base.html' %}
 {% load static l10n %}
 {% block title %}Мой день — Дневник здоровья{% endblock %}
-{% block style_version %}?v=sections-3{% endblock %}
+{% block style_version %}?v=sections-4{% endblock %}
 {% block content %}
     <header class="day-heading">
         <h1>Мой день</h1>
@@ -43,6 +43,8 @@
                                     {{ field.label_tag }}
                                     {% if field.name == 'sleep_hours' %}
                                         {% include 'diary/day_stepper.html' with step='0.5' decrease='-0.5' maximum='24' %}
+                                    {% elif field.name == 'weight_kg' %}
+                                        {% include 'diary/day_stepper.html' with step='0.1' decrease='-0.1' baseline=previous_weight %}
                                     {% elif field.name == 'calories' %}
                                         {% include 'diary/day_stepper.html' with step='100' decrease='-100' maximum='10000' %}
                                     {% elif field.name == 'water_ml' %}
@@ -133,5 +135,5 @@
         </div>
         <p id="day-quick-status" class="visually-hidden" role="status"></p>
     </form>
-    <script async src="{% static 'diary/day.js' %}?v=sections-3"></script>
+    <script async src="{% static 'diary/day.js' %}?v=sections-4"></script>
 {% endblock %}
