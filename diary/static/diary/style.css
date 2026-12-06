@@ -554,6 +554,10 @@ button.primary-link, .secondary-link {
     resize: vertical;
 }
 
+#activity-selection:not([hidden]) + #activity-name {
+    margin-top: 8px;
+}
+
 .diary-field-wide {
     grid-column: 1 / -1;
 }

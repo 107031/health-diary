@@ -1,7 +1,7 @@
 {% extends 'diary/base.html' %}
 {% load static %}
 {% block title %}Мой день — Дневник здоровья{% endblock %}
-{% block style_version %}?v=sections-5{% endblock %}
+{% block style_version %}?v=sections-6{% endblock %}
 {% block content %}
     <header class="day-heading">
         <h1>Мой день</h1>
@@ -81,23 +81,30 @@
                             {% for field in activity %}
                                 {% if field.name != 'intensity' %}
                                     <div class="diary-field">
-                                        {{ field.label_tag }}
-                                        {% if field.name == 'duration_min' %}
-                                            {% include 'diary/day_stepper.html' with step='15' decrease='-15' maximum='1440' %}
+                                        {% if field.name == 'activity' %}
+                                            <div id="activity-selection" hidden>
+                                                <label for="activity-options">Вид активности</label>
+                                                <select id="activity-options">
+                                                    <option value="">Выбрать активность</option>
+                                                    {% for name in activity_options %}
+                                                        <option value="{{ name }}">{{ name }}</option>
+                                                    {% endfor %}
+                                                    <option value="" data-custom>Другое</option>
+                                                </select>
+                                            </div>
+                                            <div id="activity-name">
+                                                <label for="{{ field.id_for_label }}">Название активности</label>
+                                                {{ field }}
+                                            </div>
                                         {% else %}
-                                            {{ field }}
-                                        {% endif %}
-                                        <div class="day-quick" hidden>
-                                            {% if field.name == 'activity' %}
-                                                {% for name in recent_activities %}
-                                                    <button type="button" data-value="{{ name }}">{{ name }}</button>
-                                                {% endfor %}
-                                            {% else %}
+                                            {{ field.label_tag }}
+                                            {% include 'diary/day_stepper.html' with step='15' decrease='-15' maximum='1440' %}
+                                            <div class="day-quick" hidden>
                                                 <button type="button" data-value="15">15 мин</button>
                                                 <button type="button" data-value="30">30 мин</button>
                                                 <button type="button" data-value="60">60 мин</button>
-                                            {% endif %}
-                                        </div>
+                                            </div>
+                                        {% endif %}
                                         {{ field.errors }}
                                     </div>
                                 {% endif %}
@@ -131,5 +138,5 @@
         </div>
         <p id="day-quick-status" class="visually-hidden" role="status"></p>
     </form>
-    <script async src="{% static 'diary/day.js' %}?v=sections-5"></script>
+    <script async src="{% static 'diary/day.js' %}?v=sections-6"></script>
 {% endblock %}

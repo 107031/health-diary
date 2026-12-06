@@ -14,6 +14,12 @@ from .forms import ActivityForm, DayForm, EntryForm, HabitForm, HabitSelectionFo
 from .models import ActivityType, DailyEntry, Goal, Habit, Profile, Workout
 
 
+ACTIVITY_OPTIONS = (
+    'Прогулка', 'Бег', 'Велосипед', 'Силовая тренировка', 'Плавание', 'Йога',
+    'Растяжка', 'Пилатес', 'Танцы', 'Футбол', 'Баскетбол', 'Лыжи',
+)
+
+
 def weight_details(user, today):
     current = (DailyEntry.objects.filter(user=user, date__lte=today, weight_kg__isnull=False)
                .values_list('weight_kg', flat=True).first())
@@ -151,11 +157,11 @@ def save_day(request):
             return JsonResponse({'errors': errors}, status=400)
     recent_activities = (Workout.objects.filter(entry__user=request.user, entry__date__lte=day)
                          .values('activity_type__name').annotate(last_used=Max('entry__date'))
-                         .order_by('-last_used', 'activity_type__name').values_list('activity_type__name', flat=True)[:3])
+                         .order_by('-last_used', 'activity_type__name').values_list('activity_type__name', flat=True)[:5])
     return render(request, 'diary/day.html', {
         'form': form, 'activity': activity, 'marks': marks, 'picker': day_picker, 'day': day, 'entry': entry,
         'saved': request.GET.get('saved') and data is None,
-        'recent_activities': list(recent_activities) or ['Прогулка'],
+        'activity_options': list(dict.fromkeys((*recent_activities, *ACTIVITY_OPTIONS))),
     })
 
 

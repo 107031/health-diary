@@ -79,6 +79,26 @@
         }
     });
 
+    const activityOptions = editor.querySelector('#activity-options');
+    const activityName = editor.querySelector('#activity-name');
+    const activityInput = activityName.querySelector('input');
+    const customOption = activityOptions.querySelector('[data-custom]');
+    const selectedOption = Array.from(activityOptions.options).find(option =>
+        option !== customOption && option.value === activityInput.value
+    );
+    let customName = selectedOption ? '' : activityInput.value;
+    activityOptions.selectedIndex = (selectedOption ?? customOption).index;
+    activityName.hidden = Boolean(selectedOption);
+    editor.querySelector('#activity-selection').hidden = false;
+
+    activityOptions.addEventListener('change', () => {
+        const isCustom = activityOptions.selectedOptions[0] === customOption;
+        activityInput.value = isCustom ? customName : activityOptions.value;
+        activityName.hidden = !isCustom;
+        if (isCustom) activityInput.focus();
+    });
+    activityInput.addEventListener('input', () => { customName = activityInput.value; });
+
     editor.querySelectorAll('.day-quick, .day-stepper').forEach(group => {
         const field = group.closest('.diary-field').querySelector('input');
         const numeric = field.type === 'number';
