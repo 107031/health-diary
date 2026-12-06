@@ -1,10 +1,11 @@
 from datetime import timedelta
+from uuid import uuid4
 
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.db.models import Avg, Max, Sum
-from django.http import JsonResponse
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -12,24 +13,17 @@ from django.views.decorators.http import require_GET, require_http_methods
 
 from .activity_energy import ACTIVITY_METS, REFERENCE_WEIGHT_KG
 from .forms import ActivityForm, DayForm, EntryForm, HabitForm, HabitSelectionForm, ProfileForm, RegisterForm
-from .models import ActivityType, DailyEntry, Goal, Habit, Profile, Workout
-
-
-def weight_details(user, today):
-    current = (DailyEntry.objects.filter(user=user, date__lte=today, weight_kg__isnull=False)
-               .values_list('weight_kg', flat=True).first())
-    goal = Goal.active_weight_for(user, today)
-    return current, goal.target_value if goal else None
+from .goals import weight_details
+from .models import ActivityType, DailyEntry, Habit, Profile, Workout
 
 
 @login_required
 def index(request):
     today = timezone.localdate()
     entries = DailyEntry.objects.filter(user=request.user)
-    today_entry = entries.annotate(activity_minutes=Sum('workouts__duration_min', default=0)).filter(date=today).first()
+    today_entry = entries.annotate(activity_minutes=Sum('workouts__duration_min')).filter(date=today).first()
     sleep = entries.filter(date__range=(today - timedelta(days=6), today)).aggregate(average=Avg('sleep_hours'))
-    current_weight, target_weight = weight_details(request.user, today)
-    remaining = abs(current_weight - target_weight) if current_weight is not None and target_weight is not None else None
+    current_weight, goal = weight_details(request.user, today)
     habits = Habit.objects.filter(user=request.user)
     return render(request, 'diary/index.html', {
         'today_date': today,
@@ -37,7 +31,7 @@ def index(request):
         'today_activity_minutes': today_entry.activity_minutes if today_entry else None,
         'average_sleep_hours': sleep['average'],
         'current_weight_kg': current_weight,
-        'weight_remaining_kg': remaining,
+        'weight_remaining_kg': goal['remaining_kg'] if goal else None,
         'habits_completed': habits.filter(completed_days=today_entry).count() if today_entry else 0,
         'habits_total': habits.count(),
     })
@@ -52,11 +46,12 @@ def profile(request):
         Profile.objects.update_or_create(user=request.user, defaults={'height_cm': form.cleaned_data['height_cm']})
         return redirect('profile')
 
-    current_weight, target_weight = weight_details(request.user, timezone.localdate())
+    current_weight, goal = weight_details(request.user, timezone.localdate())
     return render(request, 'diary/profile.html', {
         'form': form,
         'current_weight_kg': current_weight,
-        'target_weight_kg': target_weight,
+        'target_weight_kg': goal['target_kg'] if goal else None,
+        'weight_remaining_kg': goal['remaining_kg'] if goal else None,
     })
 
 
@@ -64,7 +59,7 @@ def profile(request):
 @require_GET
 def history(request):
     entries = (DailyEntry.objects.filter(user=request.user)
-               .annotate(activity_minutes=Sum('workouts__duration_min', default=0))
+               .annotate(activity_minutes=Sum('workouts__duration_min'))
                .order_by('-date'))
     return render(request, 'diary/history.html', {'entries': entries})
 
@@ -96,6 +91,37 @@ def register(request):
     return render(request, "registration/register.html", {"form": form})
 
 
+def save_workout(entry, form):
+    values = form.cleaned_data
+    minutes = values['duration_min']
+    if minutes is None:
+        return
+
+    workout_id = values['workout_id']
+    submission_id = values['submission_id']
+    workouts = entry.workouts.all()
+    if workout_id is not None:
+        workout = workouts.filter(pk=workout_id).first()
+        if workout is None:
+            form.add_error('workout_id', 'Тренировка за этот день не найдена.')
+            return
+    else:
+        if submission_id and workouts.filter(submission_id=submission_id).exists():
+            return
+        workout = Workout(entry=entry, submission_id=submission_id)
+
+    total = workouts.exclude(pk=workout.pk).aggregate(minutes=Sum('duration_min', default=0))['minutes']
+    if total + minutes > 1440:
+        form.add_error('duration_min', 'Суммарная активность за день превышает 1440 минут.')
+        return
+
+    workout.activity_type, _ = ActivityType.objects.get_or_create(name=values['activity'] or 'Активность')
+    workout.duration_min = minutes
+    if values['intensity']:
+        workout.intensity = values['intensity']
+    workout.save()
+
+
 @login_required
 @require_http_methods(['GET', 'POST'])
 def save_day(request):
@@ -112,11 +138,22 @@ def save_day(request):
         data['date'] = selected_date if selected_date is not None else day.isoformat()
     entry = DailyEntry.objects.filter(user=request.user, date=day).first()
     form = EntryForm(data, instance=entry, initial={'date': day})
-    activity = ActivityForm(data)
+    initial_activity = {}
+    if data is None:
+        initial_activity['submission_id'] = uuid4()
+        if 'workout' in request.GET:
+            try:
+                workout_id = int(request.GET['workout'])
+            except ValueError:
+                raise Http404 from None
+            workout = get_object_or_404(Workout.objects.select_related('activity_type'), pk=workout_id, entry=entry)
+            initial_activity.update(workout_id=workout.pk, activity=workout.activity_type.name,
+                                    duration_min=workout.duration_min, intensity=workout.intensity)
+    activity = ActivityForm(data, initial=initial_activity)
     marks = HabitSelectionForm(data, user=request.user, initial={
         'date': day, 'habits': entry.completed_habits.all() if entry else [],
     })
-    update_marks = html or 'habits' in request.POST
+    update_marks = bool(request.POST.get('habit_snapshot')) or 'habits' in request.POST
     if data is not None:
         errors = {**form.errors, **activity.errors}
         if update_marks:
@@ -126,23 +163,11 @@ def save_day(request):
             defaults = {k: v for k, v in form.cleaned_data.items() if k != 'date' and k in data}
             with transaction.atomic():
                 entry, created = DailyEntry.objects.update_or_create(user=request.user, date=day, defaults=defaults)
-                minutes = activity.cleaned_data['duration_min']
-                if minutes is not None:
-                    name = activity.cleaned_data['activity'] or 'Активность'
-                    session = entry.workouts.filter(activity_type__name=name).order_by('pk').first()
-                    others = entry.workouts.exclude(pk=session.pk if session else None)
-                    if minutes + sum(others.values_list('duration_min', flat=True)) > 1440:
-                        activity.add_error('duration_min', 'Суммарная активность за день превышает 1440 минут.')
-                        transaction.set_rollback(True)
-                    else:
-                        kind, _ = ActivityType.objects.get_or_create(name=name)
-                        session = session or Workout(entry=entry, activity_type=kind)
-                        session.duration_min = minutes
-                        if activity.cleaned_data['intensity']:
-                            session.intensity = activity.cleaned_data['intensity']
-                        session.save()
-                if not activity.errors and update_marks:
-                    entry.completed_habits.set(marks.cleaned_data['habits'])
+                save_workout(entry, activity)
+                if activity.errors:
+                    transaction.set_rollback(True)
+                elif update_marks:
+                    marks.save_marks(entry)
             if not activity.errors:
                 if html:
                     return redirect(f"{reverse('save_day')}?date={day.isoformat()}&saved=1")
@@ -185,7 +210,7 @@ def habits(request):
         day = marks.cleaned_data['date']
         with transaction.atomic():
             entry, _ = DailyEntry.objects.select_for_update().get_or_create(user=request.user, date=day)
-            entry.completed_habits.set(marks.cleaned_data['habits'])
+            marks.save_marks(entry)
         return redirect(f"{reverse('habits')}?date={day.isoformat()}")
     return render(request, 'diary/habits.html', {'selector': selector, 'new_habit': new_habit,
                   'marks': marks, 'personal': personal})

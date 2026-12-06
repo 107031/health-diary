@@ -6,12 +6,13 @@
     <form id="statistics-explanation" action="{% url 'statistics_explanation' %}" method="post" hidden>
         {% csrf_token %}
         <input type="hidden" name="period" value="{{ period }}">
+        <input type="hidden" name="period_end" value="{{ end|date:'Y-m-d' }}">
         <label class="explanation-notes">
             <input type="checkbox" name="include_notes" value="1" autocomplete="off"
                    aria-labelledby="explanation-notes-label" aria-describedby="explanation-notes-description">
             <span>
                 <span id="explanation-notes-label">Учесть заметки</span>
-                <small id="explanation-notes-description">С галочкой DeepSeek получит текст заметок за выбранный период.</small>
+                <small id="explanation-notes-description">DeepSeek получит до 6 000 символов из последних заметок за выбранный период.</small>
             </span>
         </label>
         <button class="secondary-link" type="submit" aria-controls="explanation-status">Подвести итог за период</button>

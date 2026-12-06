@@ -12,7 +12,7 @@ METRICS = {'sleep_hours': 'Сон', 'activity': 'Активность', 'calorie
 
 def analyze(user, start, end):
     rows = list(DailyEntry.objects.filter(user=user, date__range=(start - timedelta(days=1), end))
-                .annotate(activity=Sum('workouts__duration_min', default=0))
+                .annotate(activity=Sum('workouts__duration_min'))
                 .values('date', 'weight_kg', 'sleep_hours', 'activity', 'calories').order_by('date'))
     weights = {r['date']: r['weight_kg'] for r in rows}
     rows = [r for r in rows if r['date'] >= start]

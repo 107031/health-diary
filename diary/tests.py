@@ -3,6 +3,7 @@ import os
 import re
 from datetime import timedelta
 from decimal import Decimal
+from http.client import IncompleteRead
 from io import BytesIO, StringIO
 from unittest.mock import patch
 from urllib.error import URLError
@@ -14,7 +15,8 @@ from django.test import Client, TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from .models import ActivityType, DailyEntry, Goal, Habit, Profile, Workout
+from .models import ActivityType, DailyEntry, Goal, Habit, Profile, StatisticsExplanationUsage, Workout
+from .summary import EXPLANATION_COOLDOWN_SECONDS, EXPLANATION_NOTES_LIMIT
 
 
 class FrontendIntegrationTests(TestCase):
@@ -122,7 +124,7 @@ class FrontendIntegrationTests(TestCase):
                 self.assertEqual(data['series']['weight_kg'], [None] * (days - 1) + [72.5])
                 self.assertEqual(data['series']['sleep_hours'][-7:], [6, None, None, None, None, None, 8])
                 self.assertEqual(data['series']['calories'], [None] * (days - 7) + [1900] + [None] * 6)
-                self.assertEqual(data['series']['activity_min'][-7:], [0, None, None, None, None, None, 30])
+                self.assertEqual(data['series']['activity_min'][-7:], [None, None, None, None, None, None, 30])
                 payload = re.search(r'<script id="chart-data" type="application/json">(.*?)</script>',
                                     response.content.decode())
                 self.assertIsNotNone(payload)
@@ -130,6 +132,7 @@ class FrontendIntegrationTests(TestCase):
 
         summary = self.client.get(reverse('stats_summary')).json()
         self.assertEqual(summary['activity_minutes'], 30)
+        self.assertEqual(summary['averages']['activity_min'], 30)
         self.assertNotIn('data', summary)
 
     def test_statistics_switches_the_only_visible_chart_without_resetting_period(self):
@@ -169,7 +172,7 @@ class FrontendIntegrationTests(TestCase):
         self.assertContains(reopened, '<summary>Другой день</summary>')
         self.assertContains(reopened, 'aria-controls="day-note"')
         self.assertContains(reopened, '<nav class="day-tabs" aria-label="Разделы записи">')
-        self.assertContains(reopened, '<script async src="/static/diary/day.js?v=sections-6"></script>')
+        self.assertContains(reopened, '<script async src="/static/diary/day.js?v=sections-7"></script>')
         self.assertContains(reopened, '<button id="day-continue" class="primary-link" type="button" hidden>Продолжить</button>')
         self.assertContains(reopened, 'id="day-note" class="diary-panel day-pane" aria-labelledby="tab-note"')
 
@@ -220,6 +223,70 @@ class FrontendIntegrationTests(TestCase):
         self.assertContains(response, '≈ 100 ккал')
         self.assertContains(response, 'расход не оценён')
 
+    def test_workouts_of_same_type_can_be_added_and_edited_by_id(self):
+        url = f"{reverse('save_day')}?date={self.today.isoformat()}"
+        new_ids = []
+        for minutes in (20, 35):
+            page = self.client.get(url)
+            submission = page.context['activity']['submission_id'].value()
+            payload = {'browser_form': '1', 'activity': 'Бег', 'duration_min': minutes, 'submission_id': submission}
+            self.assertRedirects(self.client.post(url, payload), f'{url}&saved=1')
+            self.assertRedirects(self.client.post(url, payload), f'{url}&saved=1')
+            new_ids.append(self.entry.workouts.get(submission_id=submission).pk)
+
+        edit = self.client.get(f'{url}&workout={new_ids[0]}')
+        self.assertEqual(edit.context['activity']['duration_min'].value(), 20)
+        self.assertContains(edit, 'Редактировать активность')
+        payload = {'browser_form': '1', 'workout_id': new_ids[0], 'activity': 'Бег', 'duration_min': 25}
+        self.assertRedirects(self.client.post(url, payload), f'{url}&saved=1')
+        self.assertEqual(
+            list(self.entry.workouts.filter(activity_type__name='Бег').order_by('pk').values_list('duration_min', flat=True)),
+            [25, 35],
+        )
+        wrong_day = f"{reverse('save_day')}?date={self.previous.date.isoformat()}"
+        self.assertEqual(self.client.get(f'{wrong_day}&workout={new_ids[0]}').status_code, 404)
+        invalid = self.client.post(wrong_day, {**payload, 'note': 'Не должна сохраниться'})
+        self.assertIn('workout_id', invalid.context['activity'].errors)
+        self.previous.refresh_from_db()
+        self.assertEqual(self.previous.note, '')
+
+    def test_stale_day_form_preserves_marks_changed_elsewhere(self):
+        date = self.today.isoformat()
+        day_url = f"{reverse('save_day')}?date={date}"
+        habits_url = f"{reverse('habits')}?date={date}"
+        original = self.entry.completed_habits.get()
+        added = Habit.objects.get(user=self.user, name='Прогулка')
+        day_snapshot = self.client.get(day_url).context['marks']['habit_snapshot'].value()
+        habits_snapshot = self.client.get(habits_url).context['marks']['habit_snapshot'].value()
+
+        self.assertRedirects(self.client.post(habits_url, {
+            'action': 'mark', 'date': date, 'habit_snapshot': habits_snapshot, 'habits': [original.pk, added.pk],
+        }), habits_url)
+        self.assertRedirects(self.client.post(day_url, {
+            'browser_form': '1', 'habit_snapshot': day_snapshot, 'habits': [original.pk], 'note': 'Сохранено в старой вкладке',
+        }), f'{day_url}&saved=1')
+        self.assertCountEqual(self.entry.completed_habits.all(), [original, added])
+
+        self.assertRedirects(self.client.post(day_url, {
+            'browser_form': '1', 'habit_snapshot': day_snapshot,
+        }), f'{day_url}&saved=1')
+        self.assertCountEqual(self.entry.completed_habits.all(), [added])
+        self.entry.refresh_from_db()
+        self.assertEqual(self.entry.note, 'Сохранено в старой вкладке')
+
+    def test_activity_statistics_distinguish_zero_and_missing(self):
+        start = self.today - timedelta(days=6)
+        for offset in range(7):
+            DailyEntry.objects.update_or_create(
+                user=self.user, date=start + timedelta(days=offset), defaults={'sleep_hours': 4 + offset},
+            )
+        url = f"{reverse('save_day')}?date={start.isoformat()}"
+        self.assertRedirects(self.client.post(url, {'browser_form': '1', 'duration_min': '0'}), f'{url}&saved=1')
+        statistics = self.client.get(reverse('statistics'))
+        self.assertEqual(statistics.context['data']['series']['activity_min'], [0, None, None, None, None, None, 30])
+        self.assertEqual(statistics.context['averages']['activity_min'], 15)
+        self.assertEqual(statistics.context['observations'], [])
+
     def test_day_form_has_weight_steps_and_only_own_recent_activities(self):
         self.older.weight_kg = Decimal('73.4')
         self.older.save(update_fields=['weight_kg'])
@@ -241,7 +308,7 @@ class FrontendIntegrationTests(TestCase):
     def test_history_only_shows_own_entries_and_requires_post_to_delete(self):
         response = self.client.get(reverse('history'))
         self.assertEqual([(entry.pk, entry.activity_minutes) for entry in response.context['entries']],
-                         [(self.entry.pk, 30), (self.previous.pk, 0), (self.older.pk, 0)])
+                         [(self.entry.pk, 30), (self.previous.pk, None), (self.older.pk, None)])
         url = reverse('delete_day', args=[self.entry.pk])
         self.assertEqual(self.client.get(url).context['entry'], self.entry)
         self.assertTrue(DailyEntry.objects.filter(pk=self.entry.pk).exists())
@@ -283,6 +350,18 @@ class FrontendIntegrationTests(TestCase):
         self.assertIn('height_cm', response.context['form'].errors)
         self.assertEqual(Profile.objects.get(user=self.user).height_cm, 181)
 
+    def test_weight_goal_is_reached_when_weight_passes_target(self):
+        goal = Goal.active_weight_for(self.user, self.today)
+        for start, weight in ((80, 71), (70, 74)):
+            with self.subTest(start=start):
+                Goal.objects.filter(pk=goal.pk).update(start_value=start)
+                DailyEntry.objects.filter(pk=self.entry.pk).update(weight_kg=weight)
+                for page in ('index', 'profile'):
+                    response = self.client.get(reverse(page))
+                    self.assertEqual(response.context['weight_remaining_kg'], 0)
+                    self.assertContains(response, 'Цель достигнута')
+                self.assertEqual(self.client.get(reverse('stats_summary')).json()['weight_goal']['percent'], 100)
+
 
 @patch.dict(os.environ, {'DEEPSEEK_API_KEY': 'mock-key'})
 @patch('diary.ai.urlopen')
@@ -301,15 +380,20 @@ class StatisticsExplanationTests(TestCase):
         self.client.force_login(self.user)
         self.url = reverse('statistics_explanation')
 
+    def post_explanation(self, data):
+        return self.client.post(self.url, {'period_end': timezone.localdate().isoformat(), **data})
+
     def test_week_and_month_send_all_observations_on_post(self, urlopen):
         previous_calls = 0
         for period, days in (('week', 7), ('month', 30)):
             with self.subTest(period=period):
+                StatisticsExplanationUsage.objects.filter(user=self.user).delete()
                 page = self.client.get(reverse('statistics'), {'period': period})
                 self.assertContains(page, 'Подвести итог за период')
                 self.assertContains(page, 'Учесть заметки')
                 self.assertNotContains(page, 'Личная заметка')
                 self.assertContains(page, f'name="period" value="{period}"')
+                self.assertContains(page, f'name="period_end" value="{timezone.localdate().isoformat()}"')
                 self.assertEqual(urlopen.call_count, previous_calls)
                 observations = page.context['observations']
                 urlopen.return_value = BytesIO(json.dumps({
@@ -319,8 +403,8 @@ class StatisticsExplanationTests(TestCase):
                     ]}],
                 }).encode())
 
-                response = self.client.post(self.url, {'period': period, 'r': 'untrusted-value',
-                                                       'user': self.sparse_user.pk})
+                response = self.post_explanation({'period': period, 'r': 'untrusted-value',
+                                                  'user': self.sparse_user.pk})
                 self.assertEqual(response.status_code, 200)
                 self.assertEqual(response.json(), {'explanation': 'Это совпадение в записях за выбранный период.'})
                 previous_calls += 1
@@ -371,6 +455,7 @@ class StatisticsExplanationTests(TestCase):
             ('week', '0', None, ''),
         ):
             with self.subTest(period=period, consent=consent):
+                StatisticsExplanationUsage.objects.filter(user=self.user).delete()
                 answer = {'explanation': 'Итог.'}
                 text = (json.dumps({**answer, 'note_excerpt': excerpt}, ensure_ascii=False)
                         if expected_notes else answer['explanation'])
@@ -379,8 +464,8 @@ class StatisticsExplanationTests(TestCase):
                     'output': [{'type': 'message', 'content': [{'type': 'output_text', 'text': text}]}],
                 }).encode())
 
-                response = self.client.post(self.url, {'period': period, 'include_notes': consent,
-                                                       'notes': 'Подставленная заметка.'})
+                response = self.post_explanation({'period': period, 'include_notes': consent,
+                                                  'notes': 'Подставленная заметка.'})
 
                 self.assertEqual(response.status_code, 200)
                 request = urlopen.call_args.args[0]
@@ -403,7 +488,7 @@ class StatisticsExplanationTests(TestCase):
             'output': [{'type': 'message', 'content': [{'type': 'output_text', 'text': 'Итог по расчётам.'}]}],
         }).encode())
 
-        response = self.client.post(self.url, {'period': 'week', 'include_notes': '1'})
+        response = self.post_explanation({'period': 'week', 'include_notes': '1'})
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {'explanation': 'Итог по расчётам.', 'no_notes': True})
@@ -415,7 +500,7 @@ class StatisticsExplanationTests(TestCase):
         self.client.force_login(self.sparse_user)
         page = self.client.get(reverse('statistics'))
         self.assertNotContains(page, 'Подвести итог за период')
-        response = self.client.post(self.url, {'period': 'week', 'include_notes': '1'})
+        response = self.post_explanation({'period': 'week', 'include_notes': '1'})
         self.assertEqual(response.status_code, 422)
         self.assertContains(page, response.json()['error'])
         urlopen.assert_not_called()
@@ -432,7 +517,7 @@ class StatisticsExplanationTests(TestCase):
             'output': [{'type': 'message', 'content': [{'type': 'output_text', 'text': answer}]}],
         }).encode())
 
-        response = self.client.post(self.url, {'period': 'week'})
+        response = self.post_explanation({'period': 'week'})
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {'explanation': answer})
@@ -443,18 +528,65 @@ class StatisticsExplanationTests(TestCase):
 
     def test_missing_api_key_keeps_statistics_available(self, urlopen):
         with patch.dict(os.environ, {'DEEPSEEK_API_KEY': ''}):
-            response = self.client.post(self.url, {'period': 'month'})
+            response = self.post_explanation({'period': 'month'})
             self.assertEqual(response.status_code, 503)
             self.assertContains(self.client.get(reverse('statistics')), 'Главное наблюдение')
         urlopen.assert_not_called()
 
     def test_api_error_keeps_statistics_available(self, urlopen):
         urlopen.side_effect = URLError('private upstream details')
-        response = self.client.post(self.url, {'period': 'week'})
+        response = self.post_explanation({'period': 'week'})
         self.assertEqual(response.status_code, 502)
         self.assertNotIn('private upstream details', response.json()['error'])
         self.assertContains(self.client.get(reverse('statistics')), 'Все наблюдения и расчёты')
         urlopen.assert_called_once()
+
+    def test_incomplete_response_returns_json_error(self, urlopen):
+        urlopen.return_value.__enter__.return_value.read.side_effect = IncompleteRead(b'{')
+        response = self.post_explanation({'period': 'week'})
+        self.assertEqual(response.status_code, 502)
+        self.assertIn('error', response.json())
+
+    def test_stale_period_does_not_send_notes_or_consume_limit(self, urlopen):
+        opened_on = timezone.localdate()
+        with patch('diary.summary.timezone.localdate', return_value=opened_on + timedelta(days=1)):
+            response = self.post_explanation({
+                'period': 'week', 'period_end': opened_on.isoformat(), 'include_notes': '1',
+            })
+        self.assertEqual(response.status_code, 409)
+        self.assertFalse(StatisticsExplanationUsage.objects.filter(user=self.user).exists())
+        urlopen.assert_not_called()
+
+    def test_notes_are_limited_starting_with_most_recent(self, urlopen):
+        today = timezone.localdate()
+        diary = DailyEntry.objects.filter(user=self.user)
+        diary.filter(date=today).update(note='Новая заметка')
+        diary.filter(date=today - timedelta(days=1)).update(note='Я' * EXPLANATION_NOTES_LIMIT)
+        reply = json.dumps({'explanation': 'Итог.', 'note_excerpt': 'Новая заметка'})
+        urlopen.return_value = BytesIO(json.dumps({
+            'status': 'completed',
+            'output': [{'type': 'message', 'content': [{'type': 'output_text', 'text': reply}]}],
+        }).encode())
+
+        response = self.post_explanation({'period': 'week', 'include_notes': '1'})
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()['notes_truncated'])
+        evidence = json.loads(json.loads(urlopen.call_args.args[0].data)['input'])
+        self.assertEqual(evidence['notes'], ['Я' * (EXPLANATION_NOTES_LIMIT - len('Новая заметка')), 'Новая заметка'])
+
+    def test_cooldown_is_shared_across_tabs_and_expires(self, urlopen):
+        urlopen.side_effect = URLError('upstream unavailable')
+        self.assertEqual(self.post_explanation({'period': 'week'}).status_code, 502)
+        second_tab = Client()
+        second_tab.force_login(self.user)
+        blocked = second_tab.post(self.url, {'period': 'month', 'period_end': timezone.localdate().isoformat()})
+        self.assertEqual(blocked.status_code, 429)
+        self.assertEqual(blocked['Retry-After'], str(EXPLANATION_COOLDOWN_SECONDS))
+        urlopen.assert_called_once()
+
+        StatisticsExplanationUsage.objects.filter(user=self.user).update(next_request_at=timezone.now())
+        self.assertEqual(self.post_explanation({'period': 'month'}).status_code, 502)
+        self.assertEqual(urlopen.call_count, 2)
 
     def test_explanation_requires_login_csrf_post_and_valid_period(self, urlopen):
         self.assertEqual(Client().post(self.url, {'period': 'week'}).status_code, 302)
@@ -463,4 +595,5 @@ class StatisticsExplanationTests(TestCase):
         self.assertEqual(csrf_client.post(self.url, {'period': 'week'}).status_code, 403)
         self.assertEqual(self.client.get(self.url).status_code, 405)
         self.assertEqual(self.client.post(self.url, {'period': 'year'}).status_code, 400)
+        self.assertEqual(self.client.post(self.url, {'period': 'week'}).status_code, 400)
         urlopen.assert_not_called()

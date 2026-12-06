@@ -66,7 +66,7 @@
                     </div>
                 </section>
             </div>
-            <div class="day-side day-pane" id="day-activity" aria-labelledby="tab-activity"{% if activity.errors or marks.habits.errors %} data-errors{% endif %}>
+            <div class="day-side day-pane" id="day-activity" aria-labelledby="tab-activity"{% if activity.errors or marks.errors %} data-errors{% endif %}>
                 <section class="diary-panel" aria-labelledby="activity-title">
                     <h2 id="activity-title">Физическая активность</h2>
                     {% if workouts %}
@@ -81,15 +81,19 @@
                                             · расход не оценён
                                         {% endif %}
                                     {% endwith %}
+                                    <a class="workout-edit" href="{% url 'save_day' %}?date={{ day|date:'Y-m-d' }}&amp;workout={{ workout.pk }}#day-activity"
+                                       aria-label="Изменить тренировку «{{ workout }}»">Изменить</a>
                                 </li>
                             {% endfor %}
                         </ul>
                     {% endif %}
-                    <details class="day-details"{% if activity.errors or activity.activity.value or activity.duration_min.value or activity.intensity.value %} open{% endif %}>
-                        <summary>Добавить активность</summary>
+                    <details class="day-details"{% if activity.errors or activity.activity.value or activity.duration_min.value or activity.intensity.value or activity.workout_id.value %} open{% endif %}>
+                        <summary>{% if activity.workout_id.value %}Редактировать активность{% else %}Добавить активность{% endif %}</summary>
+                        {% if activity.workout_id.value %}<a class="workout-edit" href="{% url 'save_day' %}?date={{ day|date:'Y-m-d' }}#day-activity">Отменить редактирование</a>{% endif %}
                         {{ activity.non_field_errors }}
+                        {% for field in activity.hidden_fields %}{{ field }}{{ field.errors }}{% endfor %}
                         <div class="day-fields">
-                            {% for field in activity %}
+                            {% for field in activity.visible_fields %}
                                 {% if field.name != 'intensity' %}
                                     <div class="diary-field">
                                         {% if field.name == 'activity' %}
@@ -116,6 +120,7 @@
                                                 <button type="button" data-value="60">60 мин</button>
                                             </div>
                                         {% endif %}
+                                        {% if field.help_text %}<small id="{{ field.auto_id }}_helptext">{{ field.help_text }}</small>{% endif %}
                                         {{ field.errors }}
                                     </div>
                                 {% endif %}
@@ -126,6 +131,8 @@
                 </section>
                 <section class="diary-panel" aria-labelledby="habits-title">
                     <h2 id="habits-title">Выполненные привычки</h2>
+                    {{ marks.habit_snapshot }}{{ marks.habit_snapshot.errors }}
+                    {{ marks.non_field_errors }}
                     {{ marks.habits.errors }}
                     {% if marks.habits.field.queryset %}
                         <div class="day-choices day-habits">{{ marks.habits }}</div>
@@ -149,5 +156,5 @@
         </div>
         <p id="day-quick-status" class="visually-hidden" role="status"></p>
     </form>
-    <script async src="{% static 'diary/day.js' %}?v=sections-6"></script>
+    <script async src="{% static 'diary/day.js' %}?v=sections-7"></script>
 {% endblock %}

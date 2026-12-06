@@ -17,6 +17,8 @@
             <form method="post">
                 {% csrf_token %}
                 {{ marks.date.as_hidden }}{{ marks.date.errors }}
+                {{ marks.habit_snapshot }}{{ marks.habit_snapshot.errors }}
+                {{ marks.non_field_errors }}
                 {{ marks.habits.errors }}
                 {% if marks.habits.field.queryset %}
                     <div class="day-checklist" role="group" aria-labelledby="habit-marks-title">{{ marks.habits }}</div>

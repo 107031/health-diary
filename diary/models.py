@@ -133,10 +133,14 @@ class Workout(models.Model):
     intensity = models.PositiveSmallIntegerField(
         'интенсивность', choices=Intensity.choices, default=Intensity.MEDIUM,
     )
+    submission_id = models.UUIDField(null=True, blank=True, editable=False)
 
     class Meta:
         verbose_name = 'тренировка'
         verbose_name_plural = 'тренировки'
+        constraints = [
+            models.UniqueConstraint(fields=['entry', 'submission_id'], name='one_workout_per_submission'),
+        ]
 
     @property
     def estimated_kcal(self):
@@ -145,6 +149,11 @@ class Workout(models.Model):
 
     def __str__(self):
         return f'{self.activity_type} {self.duration_min} мин'
+
+
+class StatisticsExplanationUsage(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    next_request_at = models.DateTimeField()
 
 
 class Habit(models.Model):

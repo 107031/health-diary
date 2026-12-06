@@ -23,6 +23,9 @@ explanationForm.addEventListener('submit', async (event) => {
             } else if (result.no_notes) {
                 explanationStatus.append(' За этот период заметок нет.');
             }
+            if (result.notes_truncated) {
+                explanationStatus.append(' Заметки учтены частично из-за ограничения объёма.');
+            }
             return;
         }
         explanationStatus.textContent = result.error || explanationError;

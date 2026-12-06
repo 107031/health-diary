@@ -72,11 +72,16 @@
         if (details) details.open = true;
     }, true);
 
-    document.querySelector('#open-day').addEventListener('submit', event => {
+    function confirmDiscard(event) {
         const unsaved = editor.hasAttribute('data-unsaved') || editorValues() !== initialValues;
         if (unsaved && !window.confirm('Открыть день без сохранения изменений?')) {
             event.preventDefault();
         }
+    }
+
+    document.querySelector('#open-day').addEventListener('submit', confirmDiscard);
+    editor.querySelectorAll('.workout-edit').forEach(link => {
+        link.addEventListener('click', confirmDiscard);
     });
 
     const activityOptions = editor.querySelector('#activity-options');

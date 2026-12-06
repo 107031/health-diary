@@ -3,7 +3,7 @@
 {% block title %}Статистика — Дневник здоровья{% endblock %}
 {% block extra_head %}
     {% if observations %}
-        <script defer src="{% static 'diary/statistics-explanation.js' %}"></script>
+        <script defer src="{% static 'diary/statistics-explanation.js' %}?v=2"></script>
     {% endif %}
     {% if data %}
         <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
@@ -43,7 +43,7 @@
             <dl class="stats-summary">
                 <div><dt>Средний сон</dt><dd>{% if averages.sleep_hours != None %}{{ averages.sleep_hours|floatformat:1 }} ч{% else %}—{% endif %}</dd></div>
                 <div><dt>Средние калории</dt><dd>{% if averages.calories != None %}{{ averages.calories|floatformat:0 }} ккал{% else %}—{% endif %}</dd></div>
-                <div><dt>Всего активности</dt><dd>{{ activity_minutes }} мин</dd></div>
+                <div><dt>Всего активности</dt><dd>{% if averages.activity_min != None %}{{ activity_minutes }} мин{% else %}—{% endif %}</dd></div>
                 {% if possible_marks %}<div><dt>Привычки</dt><dd>{{ completed_marks }} из {{ possible_marks }} · {{ habit_percent|floatformat:'-1' }}%</dd></div>{% endif %}
             </dl>
         </details>
