@@ -475,11 +475,6 @@ button.primary-link, .secondary-link {
     margin-top: 18px;
 }
 
-.day-date {
-    width: min(100%, 190px);
-    margin-bottom: 16px;
-}
-
 .day-layout, .day-fields, .stats-charts {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -628,7 +623,7 @@ button.primary-link, .secondary-link {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .day-date, .diary-actions :is(.primary-link, .secondary-link), .home-today .primary-link {
+    .diary-actions :is(.primary-link, .secondary-link), .home-today .primary-link {
         width: 100%;
     }
 

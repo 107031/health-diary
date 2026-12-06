@@ -2,7 +2,7 @@
 {% block title %}Мой день — Дневник здоровья{% endblock %}
 {% block content %}
     <h1>Мой день</h1>
-    <form class="day-picker" method="get" action="{% url 'save_day' %}">
+    <form id="open-day" class="day-picker" method="get" action="{% url 'save_day' %}">
         <div class="diary-field">
             <label for="open-date">Открыть запись за дату</label>
             <input id="open-date" name="date" type="date" value="{{ picker.date.value|stringformat:'s' }}" required>
@@ -11,15 +11,12 @@
         <button class="secondary-link" type="submit">Открыть день</button>
     </form>
     {% if saved %}<p class="save-status" role="status">День сохранён</p>{% endif %}
-    <form class="day-form" method="post">
+    <form id="edit-day" class="day-form" method="post" action="{% url 'save_day' %}?date={{ day|date:'Y-m-d' }}"{% if form.is_bound %} data-unsaved{% endif %}>
         {% csrf_token %}
         <input type="hidden" name="browser_form" value="1">
         {{ form.non_field_errors }}
-        <div class="diary-field day-date">
-            {{ form.date.label_tag }}
-            {{ form.date }}
-            {{ form.date.errors }}
-        </div>
+        {% if not picker.date.errors %}{{ form.date.errors }}{% endif %}
+        <p>Запись за <time datetime="{{ day|date:'Y-m-d' }}">{{ day|date:'d.m.Y' }}</time></p>
         <div class="day-layout">
             <section class="diary-panel" aria-labelledby="metrics-title">
                 <h2 id="metrics-title">Показатели</h2>
@@ -66,7 +63,19 @@
             </div>
         </div>
         <div class="diary-actions">
-            <button class="primary-link" type="submit">Сохранить день</button>
+            <button class="primary-link" type="submit">Сохранить за {{ day|date:'d.m.Y' }}</button>
         </div>
     </form>
+    <script>
+        const editor = document.querySelector('#edit-day');
+        const editorValues = () => new URLSearchParams(new FormData(editor)).toString();
+        const initialValues = editorValues();
+
+        document.querySelector('#open-day').addEventListener('submit', (event) => {
+            const unsaved = editor.hasAttribute('data-unsaved') || editorValues() !== initialValues;
+            if (unsaved && !window.confirm('Открыть день без сохранения изменений?')) {
+                event.preventDefault();
+            }
+        });
+    </script>
 {% endblock %}

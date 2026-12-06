@@ -17,10 +17,10 @@ class FrontendIntegrationTests(TestCase):
         cls.user = User.objects.create_user(username='diary-user')
         cls.other_user = User.objects.create_user(username='other-user')
         cls.today = timezone.localdate()
-        cls.entry = DailyEntry.objects.create(user=cls.user, date=cls.today, sleep_hours=8, weight_kg=72.5)
+        cls.older = DailyEntry.objects.create(user=cls.user, date=cls.today - timedelta(days=7), sleep_hours=2)
         cls.previous = DailyEntry.objects.create(user=cls.user, date=cls.today - timedelta(days=6),
                                                  sleep_hours=6, calories=1900)
-        cls.older = DailyEntry.objects.create(user=cls.user, date=cls.today - timedelta(days=7), sleep_hours=2)
+        cls.entry = DailyEntry.objects.create(user=cls.user, date=cls.today, sleep_hours=8, weight_kg=72.5)
         cls.other_entry = DailyEntry.objects.create(user=cls.other_user, date=cls.today, weight_kg=100)
         walk = ActivityType.objects.create(name='Ходьба')
         Workout.objects.create(entry=cls.entry, activity_type=walk, duration_min=12)
@@ -72,6 +72,39 @@ class FrontendIntegrationTests(TestCase):
         self.assertEqual(response.context['today_activity_minutes'], 50)
         self.assertEqual(response.context['average_sleep_hours'], Decimal('7.5'))
         self.assertEqual(response.context['weight_remaining_kg'], Decimal('2'))
+
+    def test_day_form_saves_only_to_the_open_date(self):
+        date = self.previous.date.isoformat()
+        url = f"{reverse('save_day')}?date={date}"
+        opened = self.client.get(url)
+        self.assertEqual(opened.context['entry'], self.previous)
+        self.assertContains(opened, 'type="date"', count=1)
+        self.assertContains(opened, f'action="{url}"')
+        self.assertContains(opened, f'Сохранить за {self.previous.date:%d.%m.%Y}')
+
+        invalid = self.client.post(url, {'browser_form': '1', 'sleep_hours': '25'})
+        self.assertEqual(invalid.context['day'], self.previous.date)
+        self.assertIn('sleep_hours', invalid.context['form'].errors)
+        self.assertContains(invalid, f'action="{url}"')
+
+        saved = self.client.post(url, {'browser_form': '1', 'sleep_hours': '7'})
+        self.assertRedirects(saved, f'{url}&saved=1')
+        self.previous.refresh_from_db()
+        self.entry.refresh_from_db()
+        self.assertEqual(self.previous.sleep_hours, Decimal('7'))
+        self.assertEqual(self.entry.sleep_hours, Decimal('8'))
+
+    def test_day_form_cannot_save_using_a_conflicting_posted_date(self):
+        date = self.previous.date.isoformat()
+        url = f"{reverse('save_day')}?date={date}"
+        saved = self.client.post(url, {
+            'browser_form': '1', 'date': self.today.isoformat(), 'sleep_hours': '7',
+        })
+        self.assertRedirects(saved, f'{url}&saved=1')
+        self.previous.refresh_from_db()
+        self.entry.refresh_from_db()
+        self.assertEqual(self.previous.sleep_hours, Decimal('7'))
+        self.assertEqual(self.entry.sleep_hours, Decimal('8'))
 
     def test_statistics_serializes_ordered_aligned_series(self):
         for period, days in (('week', 7), ('month', 30)):

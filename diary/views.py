@@ -62,7 +62,9 @@ def profile(request):
 @login_required
 @require_GET
 def history(request):
-    entries = DailyEntry.objects.filter(user=request.user).annotate(activity_minutes=Sum('workouts__duration_min', default=0))
+    entries = (DailyEntry.objects.filter(user=request.user)
+               .annotate(activity_minutes=Sum('workouts__duration_min', default=0))
+               .order_by('-date'))
     return render(request, 'diary/history.html', {'entries': entries})
 
 
@@ -98,8 +100,15 @@ def register(request):
 def save_day(request):
     html = request.method == 'GET' or 'browser_form' in request.POST
     data = request.POST if request.method == 'POST' else None
-    day_picker = DayForm(request.GET or None, initial={'date': timezone.localdate()})
-    day = day_picker.cleaned_data['date'] if day_picker.is_valid() else timezone.localdate()
+    today = timezone.localdate()
+    selected_date = request.GET.get('date')
+    if html and data is not None and selected_date is None:
+        selected_date = data.get('date')
+    day_picker = DayForm({'date': selected_date} if selected_date is not None else None, initial={'date': today})
+    day = day_picker.cleaned_data['date'] if day_picker.is_valid() else today
+    if html and data is not None:
+        data = data.copy()
+        data['date'] = selected_date if selected_date is not None else day.isoformat()
     entry = DailyEntry.objects.filter(user=request.user, date=day).first()
     form = EntryForm(data, instance=entry, initial={'date': day})
     activity = ActivityForm(data)
@@ -141,7 +150,7 @@ def save_day(request):
         if not html:
             return JsonResponse({'errors': errors}, status=400)
     return render(request, 'diary/day.html', {'form': form, 'activity': activity, 'marks': marks,
-                  'picker': day_picker, 'entry': entry, 'saved': request.GET.get('saved') and not data})
+                  'picker': day_picker, 'day': day, 'entry': entry, 'saved': request.GET.get('saved') and data is None})
 
 
 @login_required
