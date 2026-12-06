@@ -1,7 +1,31 @@
-<section id="observations">
-    <h2>Наблюдения</h2>
-    {% if missing %}<p>Заполняйте дневник ещё {{ missing }} дн. Для расчёта нужны два показателя за семь общих дней.</p>
-    {% elif notes %}<ul>{% for note in notes %}<li>{{ note }}</li>{% endfor %}</ul>
-    <p>Эти связи описывают совпадения в ваших записях. Причину по ним установить нельзя.</p>
-    {% else %}<p>За этот период заметных связей не обнаружено.</p>{% endif %}
+{% if observations %}
+<section id="observations" class="diary-panel stats-section observation-feature" aria-labelledby="observations-title">
+    <h2 id="observations-title">Главное наблюдение</h2>
+    <p class="observation-lead">{{ observations.0.conclusion }}</p>
+    <p class="observation-note">Дней в расчёте · {{ observations.0.count }}</p>
+    <details>
+        <summary>Все наблюдения и расчёты ({{ observations|length }})</summary>
+        <ul class="observation-list">
+            {% for observation in observations %}
+                <li class="observation">
+                    <h3>{{ observation.first }} и {{ observation.second|lower }}</h3>
+                    {% if not forloop.first %}<p>{{ observation.conclusion }}</p>{% endif %}
+                    <dl class="observation-evidence">
+                        <div><dt>Коэффициент корреляции (r)</dt><dd>{{ observation.r|floatformat:2 }}</dd></div>
+                        <div><dt>Дней с обоими показателями</dt><dd>{{ observation.count }}</dd></div>
+                        {% for group in observation.sleep_groups %}
+                            <div><dt>{{ group.label }} · {{ group.count }} дн.</dt><dd>{{ group.average|floatformat:0 }} ккал в среднем</dd></div>
+                        {% endfor %}
+                    </dl>
+                </li>
+            {% endfor %}
+        </ul>
+        <p class="observation-note">Эти связи описывают совпадения в записях. Причину по ним установить нельзя.</p>
+    </details>
 </section>
+{% else %}
+<p id="observations" class="observation-note">
+    {% if missing %}Для поиска связей нужны оба показателя за семь общих дней.
+    {% else %}За этот период заметных связей не обнаружено.{% endif %}
+</p>
+{% endif %}

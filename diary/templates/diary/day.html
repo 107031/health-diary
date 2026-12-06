@@ -1,37 +1,55 @@
 {% extends 'diary/base.html' %}
 {% block title %}Мой день — Дневник здоровья{% endblock %}
 {% block content %}
-    <h1>Мой день</h1>
-    <form id="open-day" class="day-picker" method="get" action="{% url 'save_day' %}">
-        <div class="diary-field">
-            <label for="open-date">Открыть запись за дату</label>
-            <input id="open-date" name="date" type="date" value="{{ picker.date.value|stringformat:'s' }}" required>
-            {{ picker.date.errors }}
-        </div>
-        <button class="secondary-link" type="submit">Открыть день</button>
-    </form>
+    <header class="day-heading">
+        <h1>Мой день</h1>
+        <p>Запись за <time datetime="{{ day|date:'Y-m-d' }}">{{ day|date:'d.m.Y' }}</time></p>
+        <details{% if picker.date.errors %} open{% endif %}>
+            <summary>Другой день</summary>
+            <form id="open-day" class="day-picker" method="get" action="{% url 'save_day' %}">
+                <div class="diary-field">
+                    <label for="open-date">Открыть запись за дату</label>
+                    <input id="open-date" name="date" type="date" value="{{ picker.date.value|stringformat:'s' }}" required>
+                    {{ picker.date.errors }}
+                </div>
+                <button class="secondary-link" type="submit">Открыть день</button>
+            </form>
+        </details>
+    </header>
     {% if saved %}<p class="save-status" role="status">День сохранён</p>{% endif %}
     <form id="edit-day" class="day-form" method="post" action="{% url 'save_day' %}?date={{ day|date:'Y-m-d' }}"{% if form.is_bound %} data-unsaved{% endif %}>
         {% csrf_token %}
         <input type="hidden" name="browser_form" value="1">
         {{ form.non_field_errors }}
         {% if not picker.date.errors %}{{ form.date.errors }}{% endif %}
-        <p>Запись за <time datetime="{{ day|date:'Y-m-d' }}">{{ day|date:'d.m.Y' }}</time></p>
         <div class="day-layout">
-            <section class="diary-panel" aria-labelledby="metrics-title">
-                <h2 id="metrics-title">Показатели</h2>
-                <div class="day-fields">
-                    {% for field in form %}
-                        {% if field.name != 'date' %}
-                            <div class="diary-field{% if field.name == 'note' %} diary-field-wide{% endif %}">
-                                {{ field.label_tag }}
-                                {{ field }}
-                                {{ field.errors }}
-                            </div>
-                        {% endif %}
-                    {% endfor %}
+            <div class="day-side">
+                <div class="diary-panel day-mood">
+                    {% include 'diary/day_choices.html' with field=form.mood %}
                 </div>
-            </section>
+                <section class="diary-panel" aria-labelledby="metrics-title">
+                    <h2 id="metrics-title">Показатели</h2>
+                    <div class="day-fields day-metrics">
+                        {% for field in form %}
+                            {% if field.name != 'date' and field.name != 'note' and field.name != 'mood' %}
+                                <div class="diary-field">
+                                    {{ field.label_tag }}
+                                    {{ field }}
+                                    {{ field.errors }}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    <details class="day-details"{% if form.note.value or form.note.errors %} open{% endif %}>
+                        <summary>Заметка</summary>
+                        <div class="diary-field">
+                            <label for="{{ form.note.id_for_label }}">Текст заметки</label>
+                            {{ form.note }}
+                            {{ form.note.errors }}
+                        </div>
+                    </details>
+                </section>
+            </div>
             <div class="day-side">
                 <section class="diary-panel" aria-labelledby="activity-title">
                     <h2 id="activity-title">Физическая активность</h2>
@@ -40,16 +58,22 @@
                             {% for workout in entry.workouts.all %}<li>{{ workout }}</li>{% endfor %}
                         </ul>
                     {% endif %}
-                    {{ activity.non_field_errors }}
-                    <div class="day-fields">
-                        {% for field in activity %}
-                            <div class="diary-field{% if field.name == 'activity' %} diary-field-wide{% endif %}">
-                                {{ field.label_tag }}
-                                {{ field }}
-                                {{ field.errors }}
-                            </div>
-                        {% endfor %}
-                    </div>
+                    <details class="day-details"{% if activity.errors or activity.activity.value or activity.duration_min.value or activity.intensity.value %} open{% endif %}>
+                        <summary>Добавить активность</summary>
+                        {{ activity.non_field_errors }}
+                        <div class="day-fields">
+                            {% for field in activity %}
+                                {% if field.name != 'intensity' %}
+                                    <div class="diary-field">
+                                        {{ field.label_tag }}
+                                        {{ field }}
+                                        {{ field.errors }}
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                            {% include 'diary/day_choices.html' with field=activity.intensity %}
+                        </div>
+                    </details>
                 </section>
                 <section class="diary-panel" aria-labelledby="habits-title">
                     <h2 id="habits-title">Выполненные привычки</h2>

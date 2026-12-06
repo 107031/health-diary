@@ -475,7 +475,7 @@ button.primary-link, .secondary-link {
     margin-top: 18px;
 }
 
-.day-layout, .day-fields, .stats-charts {
+.day-layout, .day-fields {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
@@ -511,8 +511,123 @@ button.primary-link, .secondary-link {
     resize: vertical;
 }
 
-.diary-field-wide, .stats-goal {
+.diary-field-wide {
     grid-column: 1 / -1;
+}
+
+.day-heading {
+    margin-bottom: 20px;
+}
+
+.day-heading h1, .stats-header h1 {
+    margin-bottom: 4px;
+}
+
+.day-heading p {
+    margin: 0 0 6px;
+    color: var(--muted);
+}
+
+.day-heading .day-picker {
+    margin: 8px 0 0;
+}
+
+.day-choices {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.day-choices legend, .day-details summary {
+    font-weight: 600;
+}
+
+.day-choice-help {
+    margin: 0 0 8px;
+    color: var(--muted);
+    font-size: .875rem;
+}
+
+.day-choices > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.day-choices label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 6px 10px;
+    border: 1px solid #bdcdc4;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.day-choices input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.day-choices label:has(:checked) {
+    border-color: var(--green);
+    background: var(--green);
+    color: #fff;
+}
+
+.day-choices label:has(:focus-visible) {
+    outline: 2px solid #a45a30;
+    outline-offset: 2px;
+}
+
+.day-mood legend {
+    font-size: 1.2rem;
+}
+
+.day-mood .day-choices > div {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.day-mood .day-choices label {
+    min-width: 0;
+    font-weight: 600;
+}
+
+.day-mood .day-choices > div > :last-child {
+    grid-column: 1 / -1;
+    justify-self: start;
+}
+
+.day-mood label:has(input[value=""]) {
+    border-color: transparent;
+    background: transparent;
+    color: var(--muted);
+    font-size: .875rem;
+}
+
+.day-mood label:has(input[value=""]:checked) {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.day-details {
+    margin-top: 12px;
+}
+
+.day-details summary {
+    padding-block: 10px;
+    cursor: pointer;
+}
+
+.day-details[open] summary {
+    margin-bottom: 8px;
 }
 
 .day-form .errorlist, .day-picker .errorlist, .habit-layout .errorlist {
@@ -558,6 +673,14 @@ button.primary-link, .secondary-link {
     font-weight: 600;
 }
 
+.stats-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+}
+
 .period-picker {
     display: inline-flex;
     gap: 4px;
@@ -584,16 +707,43 @@ button.primary-link, .secondary-link {
 }
 
 .stats-section {
-    margin-top: 26px;
+    margin-top: 16px;
+}
+
+.metric-picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+}
+
+.metric-picker a, .stats-section summary, .day-heading summary {
+    min-height: 44px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.metric-picker a {
+    display: flex;
+    align-items: center;
+    padding: 6px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    text-decoration: none;
+}
+
+.metric-picker a[aria-current="page"] {
+    background: var(--green);
+    color: #fff;
+}
+
+.stats-section summary, .day-heading summary {
+    width: fit-content;
+    padding-block: 9px;
 }
 
 .stats-chart {
     margin: 0;
-}
-
-.stats-chart figcaption {
-    margin-bottom: 12px;
-    font-weight: 700;
 }
 
 .chart-plot {
@@ -603,12 +753,58 @@ button.primary-link, .secondary-link {
     height: 220px;
 }
 
-.stats-section #observations p:last-child {
+.observation-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.observation-feature {
+    background: #e4f2e9;
+}
+
+.observation-feature h2 {
+    margin-bottom: 6px;
+}
+
+.observation-lead {
+    margin-bottom: 6px;
+    font-size: 1.1rem;
+}
+
+.observation-feature > .observation-note {
     margin-bottom: 0;
 }
 
+.observation {
+    padding-block: 12px;
+    border-top: 1px solid var(--line);
+}
+
+.observation h3 {
+    margin: 0 0 6px;
+    font-size: 1.05rem;
+}
+
+.observation-evidence {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 124px), 1fr));
+    gap: 10px 16px;
+    margin: 0;
+}
+
+.observation-evidence dt, .observation-note {
+    color: var(--muted);
+    font-size: .875rem;
+}
+
+.observation-evidence dd {
+    margin: 4px 0 0;
+    font-weight: 600;
+}
+
 @media (max-width: 720px) {
-    .day-layout, .stats-charts {
+    .day-layout {
         grid-template-columns: minmax(0, 1fr);
     }
 }
@@ -616,6 +812,11 @@ button.primary-link, .secondary-link {
 @media (max-width: 430px) {
     .day-fields {
         grid-template-columns: minmax(0, 1fr);
+    }
+
+    .day-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
     }
 
     .day-picker, .habit-add {

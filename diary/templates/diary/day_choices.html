@@ -1,0 +1,6 @@
+<fieldset class="day-choices diary-field-wide"{% if field.aria_describedby %} aria-describedby="{{ field.aria_describedby }}"{% endif %}>
+    {{ field.legend_tag }}
+    {% if field.help_text %}<p id="{{ field.auto_id }}_helptext" class="day-choice-help">{{ field.help_text }}</p>{% endif %}
+    {{ field }}
+    {{ field.errors }}
+</fieldset>

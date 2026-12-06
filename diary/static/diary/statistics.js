@@ -24,7 +24,7 @@
         const isWeight = key === 'weight_kg';
         const hasGoal = isWeight && goal !== null && goal !== '';
         const datasets = [{
-            label: figure.querySelector('figcaption').textContent,
+            label: figure.dataset.label,
             data: values,
             backgroundColor: colors[key],
             borderColor: colors[key],

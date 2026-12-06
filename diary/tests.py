@@ -126,6 +126,62 @@ class FrontendIntegrationTests(TestCase):
         self.assertEqual(summary['activity_minutes'], 30)
         self.assertNotIn('data', summary)
 
+    def test_statistics_switches_the_only_visible_chart_without_resetting_period(self):
+        response = self.client.get(reverse('statistics'), {'period': 'month', 'metric': 'sleep_hours'})
+        self.assertContains(response, '<canvas', count=1)
+        self.assertContains(response, 'data-series="sleep_hours"')
+        self.assertContains(response, '?period=month&amp;metric=activity_min#dynamics')
+        self.assertContains(response, '?period=week&amp;metric=sleep_hours')
+        fallback = self.client.get(reverse('statistics'), {'metric': 'unknown'})
+        self.assertContains(fallback, 'data-series="weight_kg"')
+
+    def test_create_reopen_and_include_day_in_all_supported_observations(self):
+        DailyEntry.objects.filter(user=self.user).delete()
+        start = self.today - timedelta(days=7)
+        activity = ActivityType.objects.get(name='Ходьба')
+        for offset in range(7):
+            entry = DailyEntry.objects.create(
+                user=self.user, date=start + timedelta(days=offset),
+                weight_kg=80 + Decimal(offset ** 2) / 10,
+                sleep_hours=5 + Decimal(offset) / 2, calories=2600 - offset * 100,
+            )
+            Workout.objects.create(entry=entry, activity_type=activity, duration_min=offset * 10)
+
+        url = f"{reverse('save_day')}?date={self.today.isoformat()}"
+        self.assertIsNone(self.client.get(url).context['entry'])
+        saved = self.client.post(url, {
+            'browser_form': '1', 'sleep_hours': '8.5', 'weight_kg': '84.9', 'calories': '1900',
+            'water_ml': '1400', 'mood': '4', 'note': 'Новая запись',
+            'activity': 'Ходьба', 'duration_min': '70', 'intensity': '2',
+        })
+        self.assertRedirects(saved, f'{url}&saved=1')
+        reopened = self.client.get(url)
+        entry = reopened.context['entry']
+        self.assertEqual((entry.mood, entry.note, entry.water_ml), (4, 'Новая запись', 1400))
+        self.assertEqual(entry.workouts.get().intensity, 2)
+        self.assertContains(reopened, 'type="radio"', count=10)
+        self.assertContains(reopened, '<summary>Другой день</summary>')
+        self.assertContains(reopened, '<details class="day-details" open>')
+
+        statistics = self.client.get(reverse('statistics'))
+        self.assertEqual(statistics.context['data']['series']['sleep_hours'][-1], 8.5)
+        observations = statistics.context['observations']
+        self.assertEqual(len(observations), 6)
+        self.assertTrue(all(item['count'] == 7 for item in observations))
+        comparison = next(item for item in observations if 'sleep_groups' in item)
+        self.assertEqual([(group['count'], group['average']) for group in comparison['sleep_groups']],
+                         [(5, 2300), (2, 1950)])
+        self.assertContains(statistics, 'В дни со сном меньше 8 часов среднее число калорий было выше.')
+        self.assertContains(statistics, 'Коэффициент корреляции (r)', count=6)
+        self.assertContains(statistics, '<summary>Все наблюдения и расчёты (6)</summary>')
+
+    def test_activity_validation_reopens_optional_fields(self):
+        url = f"{reverse('save_day')}?date={self.today.isoformat()}"
+        response = self.client.post(url, {'browser_form': '1', 'activity': 'Бег', 'mood': ''})
+        self.assertContains(response, '<details class="day-details" open>\n                        <summary>Добавить активность</summary>')
+        self.assertContains(response, 'Укажите длительность в минутах.')
+        self.assertFalse(self.entry.workouts.filter(activity_type__name='Бег').exists())
+
     def test_history_only_shows_own_entries_and_requires_post_to_delete(self):
         response = self.client.get(reverse('history'))
         self.assertEqual([(entry.pk, entry.activity_minutes) for entry in response.context['entries']],

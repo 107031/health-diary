@@ -8,53 +8,43 @@
     {% endif %}
 {% endblock %}
 {% block content %}
-    <h1>Статистика</h1>
-    <nav class="period-picker" aria-label="Период статистики">
-        <a href="?period=week"{% if request.GET.period != 'month' %} aria-current="page"{% endif %}>Неделя</a>
-        <a href="?period=month"{% if request.GET.period == 'month' %} aria-current="page"{% endif %}>Месяц</a>
-    </nav>
-    <p class="period-meta">{{ start|date:'d.m.Y' }} — {{ end|date:'d.m.Y' }}. Дней с записями: {{ recorded_days }}.</p>
-    <dl class="diary-panel stats-summary">
-        <div><dt>Средний сон, ч</dt><dd>{{ averages.sleep_hours|default_if_none:'Нет записей' }}</dd></div>
-        <div><dt>Средние калории, ккал</dt><dd>{{ averages.calories|default_if_none:'Нет записей' }}</dd></div>
-        <div><dt>Всего активности, мин</dt><dd>{{ activity_minutes }}</dd></div>
-        <div><dt>Выполнение привычек</dt><dd>{% if possible_marks %}{{ habit_percent }}% ({{ completed_marks }} из {{ possible_marks }}){% else %}Нет привычек{% endif %}</dd></div>
-        <div class="stats-goal"><dt>Цель по весу</dt><dd>{% if weight_goal %}Старт {{ weight_goal.start_kg }} кг · сейчас {{ weight_goal.current_kg|default_if_none:'—' }} кг · цель {{ weight_goal.target_kg }} кг. Прогресс: {{ weight_goal.percent|default_if_none:'—' }}%.{% else %}Цель пока не задана.{% endif %}</dd></div>
-    </dl>
-    <section class="stats-section" aria-labelledby="charts-title">
-        <h2 id="charts-title">Динамика по дням</h2>
-        {% if data %}
+    <div class="stats-header">
+        <h1>Статистика</h1>
+        <nav class="period-picker" aria-label="Период статистики">
+            <a href="?period=week&amp;metric={{ metric }}"{% if period == 'week' %} aria-current="page"{% endif %}>Неделя</a>
+            <a href="?period=month&amp;metric={{ metric }}"{% if period == 'month' %} aria-current="page"{% endif %}>Месяц</a>
+        </nav>
+    </div>
+    <p class="period-meta">{{ start|date:'d.m' }} – {{ end|date:'d.m.Y' }} · {{ recorded_days }} дн. с записями</p>
+    {% include 'diary/observations.html' %}
+    {% if data %}
+        <section id="dynamics" class="diary-panel stats-section" aria-labelledby="charts-title">
+            <h2 id="charts-title">Динамика</h2>
+            <nav class="metric-picker" aria-label="Показатель графика">
+                {% for key, option in chart_metrics.items %}
+                    <a href="?period={{ period }}&amp;metric={{ key }}#dynamics"{% if metric == key %} aria-current="page"{% endif %}>{{ option.0 }}</a>
+                {% endfor %}
+            </nav>
             {{ data|json_script:"chart-data" }}
             {{ weight_goal.target_kg|json_script:"chart-weight-goal" }}
-            <div class="stats-charts">
-                <figure class="diary-panel stats-chart" data-series="weight_kg" data-unit="кг">
-                    <figcaption>Вес</figcaption>
-                    <div class="chart-plot" hidden><canvas role="img" aria-label="Вес по дням, кг"></canvas></div>
-                    <p class="chart-status">График недоступен.</p>
-                </figure>
-                <figure class="diary-panel stats-chart" data-series="sleep_hours" data-unit="ч">
-                    <figcaption>Сон</figcaption>
-                    <div class="chart-plot" hidden><canvas role="img" aria-label="Сон по дням, ч"></canvas></div>
-                    <p class="chart-status">График недоступен.</p>
-                </figure>
-                <figure class="diary-panel stats-chart" data-series="calories" data-unit="ккал">
-                    <figcaption>Калории</figcaption>
-                    <div class="chart-plot" hidden><canvas role="img" aria-label="Калории по дням, ккал"></canvas></div>
-                    <p class="chart-status">График недоступен.</p>
-                </figure>
-                <figure class="diary-panel stats-chart" data-series="activity_min" data-unit="мин">
-                    <figcaption>Физическая активность</figcaption>
-                    <div class="chart-plot" hidden><canvas role="img" aria-label="Активность по дням, мин"></canvas></div>
-                    <p class="chart-status">График недоступен.</p>
-                </figure>
-            </div>
-        {% elif recorded_days %}
-            <p class="chart-status">Данные для графиков пока недоступны.</p>
-        {% else %}
-            <p class="chart-status">За этот период записей нет.</p>
-        {% endif %}
-    </section>
-    <div class="diary-panel stats-section">
-        {% include 'diary/observations.html' %}
-    </div>
+            <figure class="stats-chart" data-series="{{ metric }}" data-unit="{{ chart_unit }}" data-label="{{ chart_label }}">
+                <div class="chart-plot" hidden><canvas role="img" aria-label="{{ chart_label }} по дням, {{ chart_unit }}"></canvas></div>
+                <p class="chart-status">График недоступен.</p>
+            </figure>
+            {% if metric == 'weight_kg' and weight_goal %}
+                <p class="chart-status">Цель {{ weight_goal.target_kg|floatformat:'-1' }} кг{% if weight_goal.current_kg != None %} · сейчас {{ weight_goal.current_kg|floatformat:'-1' }} кг{% endif %}{% if weight_goal.percent != None %} · {{ weight_goal.percent|floatformat:'-1' }}% пути{% endif %}</p>
+            {% endif %}
+        </section>
+        <details class="diary-panel stats-section">
+            <summary>Сводка за период</summary>
+            <dl class="stats-summary">
+                <div><dt>Средний сон</dt><dd>{% if averages.sleep_hours != None %}{{ averages.sleep_hours|floatformat:1 }} ч{% else %}—{% endif %}</dd></div>
+                <div><dt>Средние калории</dt><dd>{% if averages.calories != None %}{{ averages.calories|floatformat:0 }} ккал{% else %}—{% endif %}</dd></div>
+                <div><dt>Всего активности</dt><dd>{{ activity_minutes }} мин</dd></div>
+                {% if possible_marks %}<div><dt>Привычки</dt><dd>{{ completed_marks }} из {{ possible_marks }} · {{ habit_percent|floatformat:'-1' }}%</dd></div>{% endif %}
+            </dl>
+        </details>
+    {% else %}
+        <p>За этот период записей нет.</p>
+    {% endif %}
 {% endblock %}

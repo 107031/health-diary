@@ -12,9 +12,17 @@ from .analysis import analyze
 from .models import DailyEntry, Goal, Habit, HabitMark, Workout
 
 
+CHART_METRICS = {
+    'weight_kg': ('Вес', 'кг'),
+    'sleep_hours': ('Сон', 'ч'),
+    'calories': ('Калории', 'ккал'),
+    'activity_min': ('Активность', 'мин'),
+}
+
+
 def chart_data(entries, start, days):
     # Each day has a slot, including dates with no journal entry.
-    fields = ('weight_kg', 'sleep_hours', 'calories', 'activity_min')
+    fields = tuple(CHART_METRICS)
     rows = (entries.annotate(activity_min=Sum('workouts__duration_min', default=0))
             .values_list('date', *fields))
     by_date = {date: values for date, *values in rows}
@@ -68,6 +76,12 @@ def summary(request):
                'possible_marks': possible, 'habit_percent': round(100 * completed / possible, 1) if possible else None}
     if request.resolver_match.url_name == 'statistics':
         context.update(analyze(request.user, start, end))
+        metric = request.GET.get('metric', 'weight_kg')
+        if metric not in CHART_METRICS:
+            metric = 'weight_kg'
+        label, unit = CHART_METRICS[metric]
+        context.update(period=period, metric=metric, chart_label=label, chart_unit=unit,
+                       chart_metrics=CHART_METRICS)
         if count:
             context['data'] = chart_data(entries, start, days)
         return render(request, 'diary/statistics.html', context)
