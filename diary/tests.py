@@ -187,6 +187,33 @@ class FrontendIntegrationTests(TestCase):
         self.assertContains(response, 'Укажите длительность в минутах.')
         self.assertFalse(self.entry.workouts.filter(activity_type__name='Бег').exists())
 
+    def test_activity_calories_use_separate_rates_and_leave_food_calories_intact(self):
+        url = f"{reverse('save_day')}?date={self.today.isoformat()}"
+        for name in ('Прогулка', 'Велосипед'):
+            self.assertRedirects(self.client.post(url, {
+                'browser_form': '1', 'activity': name, 'duration_min': '30', 'calories': '1900',
+            }), f'{url}&saved=1')
+
+        response = self.client.get(url)
+        estimates = {workout.activity_type.name: workout.estimated_kcal for workout in response.context['workouts']}
+        self.assertEqual(estimates['Прогулка'], 127)
+        self.assertEqual(estimates['Велосипед'], 254)
+        self.assertContains(response, '≈ 127 ккал')
+        self.assertContains(response, '≈ 254 ккал')
+        self.entry.refresh_from_db()
+        self.assertEqual(self.entry.calories, 1900)
+
+    def test_activity_calories_without_weight_and_for_custom_rates(self):
+        walk = ActivityType.objects.get(name='Ходьба')
+        custom = ActivityType.objects.create(name='Своя тренировка', kcal_per_hour=200)
+        unknown = ActivityType.objects.create(name='Другая тренировка')
+        for kind in (walk, custom, unknown):
+            Workout.objects.create(entry=self.previous, activity_type=kind, duration_min=30)
+        response = self.client.get(reverse('save_day'), {'date': self.previous.date.isoformat()})
+        self.assertContains(response, '≈ 123 ккал при 70 кг')
+        self.assertContains(response, '≈ 100 ккал')
+        self.assertContains(response, 'расход не оценён')
+
     def test_day_form_has_weight_steps_and_only_own_recent_activities(self):
         self.older.weight_kg = Decimal('73.4')
         self.older.save(update_fields=['weight_kg'])

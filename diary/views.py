@@ -10,14 +10,9 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods
 
+from .activity_energy import ACTIVITY_METS, REFERENCE_WEIGHT_KG
 from .forms import ActivityForm, DayForm, EntryForm, HabitForm, HabitSelectionForm, ProfileForm, RegisterForm
 from .models import ActivityType, DailyEntry, Goal, Habit, Profile, Workout
-
-
-ACTIVITY_OPTIONS = (
-    'Прогулка', 'Бег', 'Велосипед', 'Силовая тренировка', 'Плавание', 'Йога',
-    'Растяжка', 'Пилатес', 'Танцы', 'Футбол', 'Баскетбол', 'Лыжи',
-)
 
 
 def weight_details(user, today):
@@ -161,7 +156,9 @@ def save_day(request):
     return render(request, 'diary/day.html', {
         'form': form, 'activity': activity, 'marks': marks, 'picker': day_picker, 'day': day, 'entry': entry,
         'saved': request.GET.get('saved') and data is None,
-        'activity_options': list(dict.fromkeys((*recent_activities, *ACTIVITY_OPTIONS))),
+        'activity_options': list(dict.fromkeys((*recent_activities, *ACTIVITY_METS))),
+        'workouts': entry.workouts.select_related('activity_type') if entry else (),
+        'activity_reference_weight_kg': REFERENCE_WEIGHT_KG,
     })
 
 

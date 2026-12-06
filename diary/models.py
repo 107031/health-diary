@@ -2,6 +2,8 @@ from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
+from .activity_energy import estimate_kcal
+
 
 class Profile(models.Model):
     user = models.OneToOneField(
@@ -135,6 +137,11 @@ class Workout(models.Model):
     class Meta:
         verbose_name = 'тренировка'
         verbose_name_plural = 'тренировки'
+
+    @property
+    def estimated_kcal(self):
+        return estimate_kcal(self.activity_type.name, self.duration_min, self.entry.weight_kg,
+                             self.activity_type.kcal_per_hour)
 
     def __str__(self):
         return f'{self.activity_type} {self.duration_min} мин'

@@ -69,9 +69,20 @@
             <div class="day-side day-pane" id="day-activity" aria-labelledby="tab-activity"{% if activity.errors or marks.habits.errors %} data-errors{% endif %}>
                 <section class="diary-panel" aria-labelledby="activity-title">
                     <h2 id="activity-title">Физическая активность</h2>
-                    {% if entry.workouts.all %}
+                    {% if workouts %}
                         <ul class="day-workouts">
-                            {% for workout in entry.workouts.all %}<li>{{ workout }}</li>{% endfor %}
+                            {% for workout in workouts %}
+                                <li>
+                                    {{ workout }}
+                                    {% with kcal=workout.estimated_kcal %}
+                                        {% if kcal != None %}
+                                            · ≈ {{ kcal }} ккал{% if entry.weight_kg == None and workout.activity_type.kcal_per_hour == None %} при {{ activity_reference_weight_kg }} кг{% endif %}
+                                        {% else %}
+                                            · расход не оценён
+                                        {% endif %}
+                                    {% endwith %}
+                                </li>
+                            {% endfor %}
                         </ul>
                     {% endif %}
                     <details class="day-details"{% if activity.errors or activity.activity.value or activity.duration_min.value or activity.intensity.value %} open{% endif %}>
